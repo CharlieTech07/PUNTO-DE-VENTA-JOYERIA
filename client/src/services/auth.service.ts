@@ -2,6 +2,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { Lang, LanguageService } from './lenguage.service';
 
 export interface UsuarioSesion {
   id: string | number;
@@ -20,6 +21,8 @@ export interface RespuestaLogin {
   token: string;
   usuario: UsuarioSesion;
   terminos_pendientes: boolean;
+  // El idioma guardado en su cuenta (null si el servidor no lo pudo leer)
+  idioma?: Lang | null;
 }
 
 @Injectable({
@@ -27,6 +30,7 @@ export interface RespuestaLogin {
 })
 export class AuthService {
   private http = inject(HttpClient);
+  private language = inject(LanguageService);
   private apiUrl = '/api/auth';
   private readonly TOKEN_KEY = 'olimpo_token';
   private readonly USER_KEY = 'olimpo_usuario';
@@ -38,8 +42,15 @@ export class AuthService {
         // Guardar sesión en el almacenamiento local del navegador
         localStorage.setItem(this.TOKEN_KEY, respuesta.token);
         localStorage.setItem(this.USER_KEY, JSON.stringify({ ...respuesta.usuario, terminos_pendientes: respuesta.terminos_pendientes }));
+        // Cada quien entra en el idioma que eligió, aunque otro lo haya cambiado en esta computadora
+        if (respuesta.idioma === 'es' || respuesta.idioma === 'en') this.language.setLang(respuesta.idioma);
       })
     );
+  }
+
+  // Guarda en su cuenta el idioma elegido en Opciones, para la próxima vez que entre
+  guardarIdioma(idioma: Lang): Observable<{ idioma: Lang }> {
+    return this.http.put<{ idioma: Lang }>(`${this.apiUrl}/idioma`, { idioma });
   }
 
   // Si falta que confirme los términos (el guard lo manda a /confirmar-lectura)

@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { Lang, LanguageService } from '../../services/lenguage.service';
+import { AuthService } from '../../services/auth.service';
 import { TranslatePipe } from '../../services/translate.pipe';
 
 type Tema = 'claro' | 'oscuro';
@@ -17,6 +18,7 @@ type TamanoTipografia = 'pequena' | 'normal' | 'grande';
 export class OpcionesComponent implements OnInit {
   private readonly language = inject(LanguageService);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
 
   temaActual: Tema = 'oscuro';
   tamanoActual: TamanoTipografia = 'normal';
@@ -35,7 +37,16 @@ export class OpcionesComponent implements OnInit {
     this.aplicarTema(tema);
   }
 
-  seleccionarIdioma(idioma: Lang): void { this.language.setLang(idioma); }
+  // Cambia al instante y además se guarda en su cuenta: al cerrar sesión y volver a entrar
+  // (en esta u otra computadora) le sale en su idioma. Si no se pudo guardar, el cambio
+  // sigue valiendo en esta computadora.
+  seleccionarIdioma(idioma: Lang): void {
+    this.language.setLang(idioma);
+    if (!this.auth.estaAutenticado()) return;
+    this.auth.guardarIdioma(idioma).subscribe({
+      error: error => console.warn('No se pudo guardar el idioma en la cuenta:', error)
+    });
+  }
 
   seleccionarTamano(tamano: TamanoTipografia): void {
     this.tamanoActual = tamano;

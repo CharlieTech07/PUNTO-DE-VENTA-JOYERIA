@@ -4,6 +4,7 @@ import { db } from '../db.js';
 import { hashPassword, comparePassword } from '../utils/security';
 import { enviarBienvenida } from '../services/correo.service.js';
 import { VERSION_TERMINOS, crearClaveTerminos, enlaceTerminos, fechaDeAceptacion } from '../services/terminos.service.js';
+import { Idioma, esIdioma, guardarIdioma, idiomaDeUsuario } from '../services/idioma.service.js';
 import jwt from 'jsonwebtoken';
 import { verificarToken, permitirRoles, RequestConUsuario } from '../middleware/verificarToken';
 
@@ -83,15 +84,44 @@ router.post('/login', async (req: Request, res: Response) => {
       console.error('No se pudo revisar la aceptación de términos (¿falta la migración?):', errorTerminos);
     }
 
+    // El idioma guardado en su cuenta (Opciones > Idioma). Si falta la migración no se
+    // bloquea el acceso: va null y la app se queda con el idioma que ya tenía.
+    let idioma: Idioma | null = null;
+    try {
+      idioma = await idiomaDeUsuario(usuario.id);
+    } catch (errorIdioma) {
+      console.error('No se pudo leer el idioma del usuario (¿falta migracion-idioma-usuario.sql?):', errorIdioma);
+    }
+
     res.json({
       mensaje: 'Acceso autorizado',
       token,
       usuario: payload,
-      terminos_pendientes: !terminosAceptados
+      terminos_pendientes: !terminosAceptados,
+      idioma
     });
   } catch (error) {
     console.error('Error en login:', error);
     res.status(500).json({ error: 'Error interno en el servidor de autenticación' });
+  }
+});
+
+// ==========================================
+// IDIOMA DEL USUARIO (PUT /api/auth/idioma)
+// Cada quien guarda el suyo (el de su sesión). Lo usa Opciones > Idioma.
+// ==========================================
+router.put('/idioma', verificarToken, async (req: RequestConUsuario, res: Response) => {
+  const idioma = req.body?.idioma;
+  if (!esIdioma(idioma)) {
+    return res.status(400).json({ error: 'El idioma no es válido.' });
+  }
+  try {
+    const guardado = await guardarIdioma(req.usuarioToken!.id, idioma);
+    if (!guardado) return res.status(404).json({ error: 'No se encontró tu usuario.' });
+    res.json({ idioma });
+  } catch (error) {
+    console.error('No se pudo guardar el idioma (¿falta migracion-idioma-usuario.sql?):', error);
+    res.status(500).json({ error: 'No se pudo guardar el idioma.' });
   }
 });
 

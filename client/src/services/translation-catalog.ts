@@ -16,7 +16,7 @@ export const translationCatalog: Record<string, Translation> = {
   'Idioma': { es: 'Idioma', en: 'Language' },
   'Fijar barra lateral': { es: 'Fijar barra lateral', en: 'Pin sidebar' },
   'Desfijar barra lateral': { es: 'Desfijar barra lateral', en: 'Unpin sidebar' },
-  'El idioma se aplica inmediatamente en el sistema.': { es: 'El idioma se aplica inmediatamente en el sistema.', en: 'The language is applied immediately throughout the system.' },
+  'El idioma se aplica al instante y se guarda en tu cuenta.': { es: 'El idioma se aplica al instante y se guarda en tu cuenta.', en: 'The language applies instantly and is saved to your account.' },
   'Español': { es: 'Español', en: 'Spanish' },
   'Inglés': { es: 'Inglés', en: 'English' },
   'Tamaño de tipografía': { es: 'Tamaño de tipografía', en: 'Font size' },

@@ -30,7 +30,7 @@
   <section class="seccion-opciones seccion-preferencia">
     <div class="seccion-titulo">
       <span class="seccion-icono" aria-hidden="true">文</span>
-      <div><h2>{{ 'Idioma' | translate }}</h2><p>{{ 'El idioma se aplica inmediatamente en el sistema.' | translate }}</p></div>
+      <div><h2>{{ 'Idioma' | translate }}</h2><p>{{ 'El idioma se aplica al instante y se guarda en tu cuenta.' | translate }}</p></div>
     </div>
     <div class="selector-idioma" role="group" [attr.aria-label]="'Idioma' | translate">
       <button type="button" [class.activo]="idiomaActual === 'es'" [attr.aria-pressed]="idiomaActual === 'es'" (click)="seleccionarIdioma('es')"><span>ES</span>{{ 'Español' | translate }}</button>
