@@ -1,7 +1,7 @@
 // client/src/components/menu/menu.ts
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { TranslatePipe } from '../../services/translate.pipe';
 import { puedeVer } from '../../models/permisos';
@@ -28,18 +28,21 @@ export interface MenuItem {
 @Component({
   selector: 'app-menu',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, TranslatePipe],
+  imports: [CommonModule, RouterLink, TranslatePipe],
   templateUrl: './menu.html',
   styleUrls: ['./menu.css']
 })
 export class MenuComponent implements OnInit {
   private readonly CLAVE_TEMA = 'olimpo:tema';
+  private readonly CLAVE_MENU_FIJADO = 'olimpo:menu-fijado';
   private authService = inject(AuthService);
   private router = inject(Router);
 
   public usuarioActual: UsuarioSesionLocal | null = null;
+  public menuFijado = false;
+  public menuCerradoPorBoton = false;
 
-  // Orden del menú: Inicio, Caja, Productos, Inventario, Sucursales, Empleados, Precio del metal, Módulos.
+  // Orden del menú: Inicio, Caja, Reportes, Productos, Inventario, Sucursales, Empleados, Precio del metal, Módulos.
   // Qué ve cada rol se define en models/permisos.ts
   public readonly todosLosItems: MenuItem[] = [
     {
@@ -57,6 +60,12 @@ export class MenuComponent implements OnInit {
       titulo: 'Caja y corte',
       ruta: '/caja',
       svgPath: ['M3 7h18v13H3z', 'M3 10h18', 'M7 15h4', 'M7 4h10']
+    },
+    {
+      vista: 'reportes',
+      titulo: 'Reportes',
+      ruta: '/reportes',
+      svgPath: ['M4 19V5', 'M4 19h17', 'M8 15v-4', 'M13 15V7', 'M18 15V3']
     },
     {
       vista: 'productos',
@@ -127,12 +136,56 @@ export class MenuComponent implements OnInit {
   ngOnInit(): void {
     this.inicializarTema();
     this.usuarioActual = this.authService.obtenerUsuario();
+    try {
+      this.menuFijado = localStorage.getItem(this.CLAVE_MENU_FIJADO) === 'true';
+    } catch {
+      this.menuFijado = false;
+    }
   }
 
   get itemsMenu(): MenuItem[] {
     const rol = this.usuarioActual?.rol;
     // Sin sesión no se muestra ningún módulo; Home es para todos los roles
     return this.todosLosItems.filter(item => item.vista === 'home' ? !!rol : puedeVer(rol, item.vista));
+  }
+
+  public estaActivo(item: MenuItem): boolean {
+    const url = this.router.parseUrl(this.router.url);
+    const segmentos = url.root.children['primary']?.segments.map(segmento => segmento.path) ?? [];
+    const rutaActual = `/${segmentos.join('/')}`;
+
+    if (rutaActual !== item.ruta) return false;
+    return item.fragmento ? url.fragment === item.fragmento : true;
+  }
+
+  public alternarMenuFijado(): void {
+    const estabaFijado = this.menuFijado;
+    this.menuFijado = !this.menuFijado;
+    this.menuCerradoPorBoton = estabaFijado;
+    try {
+      localStorage.setItem(this.CLAVE_MENU_FIJADO, String(this.menuFijado));
+    } catch {
+      // El menú sigue funcionando en modo automático si el almacenamiento no está disponible.
+    }
+  }
+
+  public alSalirDelMenu(evento: MouseEvent): void {
+    const menu = evento.currentTarget as HTMLElement;
+    if (!menu.contains(document.activeElement)) {
+      this.menuCerradoPorBoton = false;
+    }
+  }
+
+  public alEnfocarElMenu(): void {
+    this.menuCerradoPorBoton = false;
+  }
+
+  public alSalirDelFoco(evento: FocusEvent): void {
+    const menu = evento.currentTarget as HTMLElement;
+    const siguiente = evento.relatedTarget;
+    if (!(siguiente instanceof Node) || !menu.contains(siguiente)) {
+      this.menuCerradoPorBoton = false;
+    }
   }
 
   public cerrarSesion(): void {
