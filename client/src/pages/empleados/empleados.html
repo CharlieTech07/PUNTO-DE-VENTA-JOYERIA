@@ -1,3 +1,4 @@
+@if (modo === 'directorio') {
 <div class="rejilla rejilla--3">
   <article class="kpi">
     <div class="etiqueta">Total Personal</div>
@@ -24,7 +25,7 @@
   }
 </div>
 
-<div class="rejilla rejilla--2-1">
+<div class="rejilla">
   <!-- TABLA DE PERSONAL -->
   <article class="tarjeta">
     <div class="tarjeta__cabecera">
@@ -108,8 +109,19 @@
       </table>
     </div>
   </article>
+  </div>
+}
 
-  <!-- FORMULARIO DE ALTA / EDICIÓN -->
+@if (modo === 'alta' || editandoId) {
+  <!-- Formulario de alta en su propio módulo; en Empleados solo aparece al editar. -->
+  @if (mensajeExito) {
+    <div class="aviso-exito" role="status">
+      <span>{{ mensajeExito }}</span>
+      @if (modo === 'alta') {
+        <a routerLink="/dashboard" fragment="empleados">Ver empleados</a>
+      }
+    </div>
+  }
   <article class="tarjeta">
     <div class="tarjeta__cabecera">
       <svg viewBox="0 0 24 24">
@@ -208,4 +220,4 @@
       </p>
     </form>
   </article>
-</div>
+}

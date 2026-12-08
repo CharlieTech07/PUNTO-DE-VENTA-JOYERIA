@@ -42,7 +42,7 @@ export class MenuComponent implements OnInit {
   public menuFijado = false;
   public menuCerradoPorBoton = false;
 
-  // Orden del menú: Inicio, Caja, Reportes, Productos, Inventario, Sucursales, Empleados, Precio del metal, Módulos.
+  // Orden del menú: Inicio, Caja, Reportes, Productos, Inventario, Sucursales, Empleados, Alta de usuarios, Precio del metal, Módulos.
   // Qué ve cada rol se define en models/permisos.ts
   public readonly todosLosItems: MenuItem[] = [
     {
@@ -109,6 +109,17 @@ export class MenuComponent implements OnInit {
         'M2.5 20a6.5 6.5 0 0113 0',
         'M16 5.5a3.4 3.4 0 010 5.6',
         'M17.5 14.2A6.5 6.5 0 0121.5 20'
+      ]
+    },
+    {
+      vista: 'alta-usuarios',
+      titulo: 'Alta de usuarios',
+      ruta: '/alta-usuarios',
+      svgPath: [
+        'M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2',
+        'M10 11a4 4 0 100-8 4 4 0 000 8',
+        'M19 8v6',
+        'M16 11h6'
       ]
     },
     {
