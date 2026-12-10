@@ -12,6 +12,14 @@ function fechaValida(valor: unknown): valor is string {
   return Number.isFinite(fecha.getTime()) && fecha.toISOString().slice(0, 10) === valor;
 }
 
+function fechaActualMexico(): string {
+  const partes = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Mexico_City', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(new Date());
+  const valores = Object.fromEntries(partes.map(parte => [parte.type, parte.value]));
+  return `${valores['year']}-${valores['month']}-${valores['day']}`;
+}
+
 router.post('/vista-previa', verificarToken, permitirRoles('Administrador', 'Gerente'), async (req: RequestConUsuario, res: Response) => {
   const usuario = req.usuarioToken!;
   const idioma: 'es' | 'en' = req.body?.idioma === 'en' ? 'en' : 'es';
@@ -22,6 +30,9 @@ router.post('/vista-previa', verificarToken, permitirRoles('Administrador', 'Ger
   }
   if (fechaInicio > fechaFin) {
     return res.status(400).json({ error: 'La fecha de inicio debe ser anterior o igual a la fecha de finalización.' });
+  }
+  if (fechaFin > fechaActualMexico()) {
+    return res.status(400).json({ error: 'La fecha final no puede ser posterior a hoy.' });
   }
 
   const idSucursal = usuario.rol === 'Gerente' ? Number(usuario.id_sucursal) : Number(req.body?.id_sucursal);
@@ -64,6 +75,9 @@ router.post('/', verificarToken, permitirRoles('Administrador', 'Gerente'), asyn
   if (fechaInicio > fechaFin) {
     return res.status(400).json({ error: 'La fecha de inicio debe ser anterior o igual a la fecha de finalización.' });
   }
+  if (fechaFin > fechaActualMexico()) {
+    return res.status(400).json({ error: 'La fecha final no puede ser posterior a hoy.' });
+  }
 
   const idSucursal = usuario.rol === 'Gerente' ? Number(usuario.id_sucursal) : Number(req.body?.id_sucursal);
   if (!Number.isSafeInteger(idSucursal) || idSucursal <= 0) {
@@ -80,14 +94,12 @@ router.post('/', verificarToken, permitirRoles('Administrador', 'Gerente'), asyn
       idSucursal, fechaInicio, fechaFin, correo, idioma,
       generadoPor: (usuario as typeof usuario & { nombreCompleto?: string }).nombreCompleto ?? 'Usuario POS'
     });
-    void enviarReporte({
+    await enviarReporte({
       correo: reporte.correo, archivo: reporte.archivo, buffer: reporte.buffer,
       sucursal: reporte.sucursal, fechaInicio, fechaFin, idioma
-    }).catch(error => {
-      console.error('Error al enviar el PDF del reporte:', error);
     });
 
-    res.status(202).json({
+    res.status(200).json({
       mensaje: idioma === 'en'
         ? `The report was generated and emailed to ${reporte.correo}.`
         : `Reporte generado y enviado al correo ${reporte.correo}.`,

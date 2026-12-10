@@ -34,8 +34,9 @@
         class="menu-olimpo__item" 
         [routerLink]="item.ruta"
         [fragment]="item.fragmento"
-        [class.activo]="estaActivo(item)"
-        [attr.aria-current]="estaActivo(item) ? 'page' : null">
+        routerLinkActive="activo"
+        [routerLinkActiveOptions]="{ paths: 'exact', fragment: 'exact', queryParams: 'ignored', matrixParams: 'ignored' }"
+        ariaCurrentWhenActive="page">
         
         <svg viewBox="0 0 24 24">
           @for (d of item.svgPath; track $index) {
