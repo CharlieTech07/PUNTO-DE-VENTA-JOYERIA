@@ -1,7 +1,7 @@
 // client/src/components/menu/menu.ts
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { TranslatePipe } from '../../services/translate.pipe';
 import { puedeVer } from '../../models/permisos';
@@ -28,7 +28,7 @@ export interface MenuItem {
 @Component({
   selector: 'app-menu',
   standalone: true,
-  imports: [CommonModule, RouterLink, TranslatePipe],
+  imports: [CommonModule, RouterLink, RouterLinkActive, TranslatePipe],
   templateUrl: './menu.html',
   styleUrls: ['./menu.css']
 })
@@ -43,7 +43,7 @@ export class MenuComponent implements OnInit {
   public menuCerradoPorBoton = false;
   public temaActual: 'claro' | 'oscuro' = 'oscuro';
 
-  // Orden del menú: Inicio, Caja, Reportes, Productos, Inventario, Sucursales, Empleados, Alta de usuarios, Precio del metal, Módulos.
+  // Orden del menú: Inicio, Caja, Reportes, Productos, Inventario, Sucursales, Empleados, Precio del metal, Módulos.
   // Qué ve cada rol se define en models/permisos.ts
   public readonly todosLosItems: MenuItem[] = [
     {
@@ -113,17 +113,6 @@ export class MenuComponent implements OnInit {
       ]
     },
     {
-      vista: 'alta-usuarios',
-      titulo: 'Alta de usuarios',
-      ruta: '/alta-usuarios',
-      svgPath: [
-        'M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2',
-        'M10 11a4 4 0 100-8 4 4 0 000 8',
-        'M19 8v6',
-        'M16 11h6'
-      ]
-    },
-    {
       vista: 'metal',
       titulo: 'Precio del metal',
       ruta: '/dashboard',
@@ -159,15 +148,6 @@ export class MenuComponent implements OnInit {
     const rol = this.usuarioActual?.rol;
     // Sin sesión no se muestra ningún módulo; Home es para todos los roles
     return this.todosLosItems.filter(item => item.vista === 'home' ? !!rol : puedeVer(rol, item.vista));
-  }
-
-  public estaActivo(item: MenuItem): boolean {
-    const url = this.router.parseUrl(this.router.url);
-    const segmentos = url.root.children['primary']?.segments.map(segmento => segmento.path) ?? [];
-    const rutaActual = `/${segmentos.join('/')}`;
-
-    if (rutaActual !== item.ruta) return false;
-    return item.fragmento ? url.fragment === item.fragmento : true;
   }
 
   public alternarMenuFijado(): void {

@@ -3,7 +3,6 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
-import { MenuComponent } from '../../components/menu/menu';
 import { AuthService } from '../../services/auth.service';
 import { CajaService, CorteCaja, EstadoCaja, TipoMovimientoCaja } from '../../services/caja.service';
 import { LanguageService } from '../../services/lenguage.service';
@@ -15,7 +14,7 @@ import { TranslatePipe } from '../../services/translate.pipe';
 @Component({
   selector: 'app-caja',
   standalone: true,
-  imports: [CommonModule, CurrencyPipe, DatePipe, FormsModule, RouterLink, MenuComponent, TranslatePipe],
+  imports: [CommonModule, CurrencyPipe, DatePipe, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './caja.html',
   styleUrls: ['./caja.css']
 })

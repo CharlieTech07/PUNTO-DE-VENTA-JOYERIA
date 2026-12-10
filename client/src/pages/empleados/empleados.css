@@ -256,25 +256,6 @@
   margin-top: 7px;
 }
 
-.aviso-exito {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 18px;
-  padding: 14px 18px;
-  border: 1px solid color-mix(in srgb, var(--verde) 42%, transparent);
-  border-radius: var(--radio-sm);
-  background: color-mix(in srgb, var(--verde) 10%, var(--superficie));
-  color: var(--texto);
-}
-
-.aviso-exito a {
-  flex: 0 0 auto;
-  color: var(--oro);
-  font-weight: 600;
-}
-
 /* Botones generales */
 .boton {
   display: inline-flex;
@@ -330,8 +311,4 @@
   .rejilla--2-1 {
     grid-template-columns: 1fr;
   }
-}
-
-@media (max-width: 640px) {
-  .aviso-exito { align-items: flex-start; flex-direction: column; }
 }

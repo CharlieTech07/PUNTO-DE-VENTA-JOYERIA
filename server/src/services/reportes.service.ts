@@ -231,12 +231,21 @@ export async function prepararReporte(solicitud: SolicitudReporte): Promise<{
           AND vp.fecha_venta >= ($2::date::timestamp AT TIME ZONE '${ZONA_HORARIA}')
           AND vp.fecha_venta < (($3::date + 1)::timestamp AT TIME ZONE '${ZONA_HORARIA}')), 0)::text AS piezas_totales
       FROM ventas v WHERE v.id_sucursal = $1 AND v.estado = 'Completada' AND ${filtroFecha}`, values),
-    ejecutarConsulta<FilaEmpleado>(`SELECT concat_ws(' ', u.nombres, u.apellido_paterno, u.apellido_materno) AS empleado,
-      COUNT(v.id)::text AS ventas, COALESCE(SUM(v.total), 0)::text AS importe,
-      COALESCE(SUM(d.piezas), 0)::text AS piezas
-      FROM usuarios u LEFT JOIN ventas v ON v.id_usuario = u.id AND v.id_sucursal = $1 AND v.estado = 'Completada' AND ${filtroFecha}
-      LEFT JOIN LATERAL (SELECT SUM(dv.cantidad) AS piezas FROM detalle_ventas dv WHERE dv.id_venta = v.id) d ON true
-      WHERE u.id_sucursal = $1 AND u.activo = true GROUP BY u.id, u.nombres, u.apellido_paterno, u.apellido_materno
+    ejecutarConsulta<FilaEmpleado>(`WITH ventas_periodo AS (
+        SELECT v.id, v.id_usuario, v.total FROM ventas v
+        WHERE v.id_sucursal = $1 AND v.estado = 'Completada' AND ${filtroFecha}
+      ), piezas_por_venta AS (
+        SELECT dv.id_venta, SUM(dv.cantidad) AS piezas
+        FROM detalle_ventas dv JOIN ventas_periodo vp ON vp.id = dv.id_venta
+        GROUP BY dv.id_venta
+      )
+      SELECT concat_ws(' ', u.nombres, u.apellido_paterno, u.apellido_materno) AS empleado,
+        COUNT(v.id)::text AS ventas, COALESCE(SUM(v.total), 0)::text AS importe,
+        COALESCE(SUM(p.piezas), 0)::text AS piezas
+      FROM usuarios u LEFT JOIN ventas_periodo v ON v.id_usuario = u.id
+      LEFT JOIN piezas_por_venta p ON p.id_venta = v.id
+      WHERE u.id_sucursal = $1 AND u.activo = true
+      GROUP BY u.id, u.nombres, u.apellido_paterno, u.apellido_materno
       ORDER BY SUM(v.total) DESC NULLS LAST, empleado`, values),
     ejecutarConsulta<FilaDiaria>(`SELECT to_char(v.fecha_venta AT TIME ZONE '${ZONA_HORARIA}', 'YYYY-MM-DD') AS fecha,
       COUNT(*)::text AS ventas, SUM(v.total)::text AS importe FROM ventas v WHERE v.id_sucursal = $1 AND v.estado = 'Completada' AND ${filtroFecha}

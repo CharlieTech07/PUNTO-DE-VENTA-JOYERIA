@@ -1,5 +1,3 @@
-<app-menu></app-menu>
-
 <main class="reportes">
   <header class="reportes__cabecera">
     <div>
@@ -36,12 +34,12 @@
 
       <label>
         {{ 'Fecha de inicio' | translate }}
-        <input type="date" name="fechaInicio" [(ngModel)]="fechaInicio" (ngModelChange)="rangoEditado()" [max]="fechaFin" [disabled]="cargando || previsualizando" required />
+        <input type="date" name="fechaInicio" [(ngModel)]="fechaInicio" (ngModelChange)="rangoEditado()" [max]="fechaFin || fechaMaxima" [disabled]="cargando || previsualizando" required />
       </label>
 
       <label>
         {{ 'Fecha de finalización' | translate }}
-        <input type="date" name="fechaFin" [(ngModel)]="fechaFin" (ngModelChange)="rangoEditado()" [min]="fechaInicio" [disabled]="cargando || previsualizando" required />
+        <input type="date" name="fechaFin" [(ngModel)]="fechaFin" (ngModelChange)="rangoEditado()" [min]="fechaInicio" [max]="fechaMaxima" [disabled]="cargando || previsualizando" required />
       </label>
 
       <div class="reportes__acciones">
@@ -75,7 +73,10 @@
   @if (vistaPreviaPdf) {
     <section class="reportes__vista-previa" aria-labelledby="titulo-vista-previa">
       <h2 id="titulo-vista-previa">{{ 'Vista previa del PDF' | translate }}</h2>
-      <iframe [src]="vistaPreviaPdf" [title]="'Vista previa del reporte PDF' | translate"></iframe>
+      @if (cargandoVisorPdf) {
+        <p class="reportes__cargando-previa" role="status">{{ 'Cargando documento PDF...' | translate }}</p>
+      }
+      <iframe [src]="vistaPreviaPdf" [title]="'Vista previa del reporte PDF' | translate" (load)="pdfCargado()"></iframe>
     </section>
   }
 </main>

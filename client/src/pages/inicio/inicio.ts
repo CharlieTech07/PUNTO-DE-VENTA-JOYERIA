@@ -3,7 +3,6 @@ import { CommonModule, CurrencyPipe, UpperCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MenuComponent } from '../../components/menu/menu';
 import { DeepLTranslationService } from '../../services/deepl-translation.service';
 import { LanguageService, Lang } from '../../services/lenguage.service';
 import { InventarioService } from '../../services/inventario_sucursal.service';
@@ -33,7 +32,7 @@ type CampoTraducible = 'descripcion' | 'tipo_metal';
 @Component({
   selector: 'app-inicio',
   standalone: true,
-  imports: [CommonModule, CurrencyPipe, UpperCasePipe, FormsModule, RouterLink, MenuComponent, TranslatePipe, VentasComponent],
+  imports: [CommonModule, CurrencyPipe, UpperCasePipe, FormsModule, RouterLink, TranslatePipe, VentasComponent],
   templateUrl: './inicio.html',
   styleUrls: ['./inicio.css']
 })

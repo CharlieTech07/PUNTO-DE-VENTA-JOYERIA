@@ -1,9 +1,12 @@
-import { Component, HostListener, inject } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router';
+import { Component, DestroyRef, HostListener, signal, inject } from '@angular/core';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 import { ConfirmacionService } from '../services/confirmacion.service';
 import { ModalComponent } from './modal/modal';
+import { MenuComponent } from './menu/menu';
 import { TranslatePipe } from '../services/translate.pipe';
 
 // Pantallas que se pueden ver sin sesión iniciada
@@ -12,8 +15,11 @@ const RUTAS_PUBLICAS = ['/login', '/privacidad', '/terminos', '/confirmar-lectur
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, ModalComponent, TranslatePipe],
+  imports: [RouterOutlet, ModalComponent, MenuComponent, TranslatePipe],
   template: `
+    @if (mostrarMenu()) {
+      <app-menu></app-menu>
+    }
     <router-outlet></router-outlet>
 
     <app-modal
@@ -64,8 +70,20 @@ const RUTAS_PUBLICAS = ['/login', '/privacidad', '/terminos', '/confirmar-lectur
 export class AppComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
+  private destroyRef = inject(DestroyRef);
   public readonly toast = inject(ToastService);
   public readonly confirmacion = inject(ConfirmacionService);
+  public readonly mostrarMenu = signal(false);
+
+  constructor() {
+    this.actualizarVisibilidadMenu(this.router.url);
+    this.router.events
+      .pipe(
+        filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(evento => this.actualizarVisibilidadMenu(evento.urlAfterRedirects));
+  }
 
   // Al usar "Atrás", el navegador puede mostrar la página tal como estaba (copia guardada),
   // sin pasar por los guards de las rutas. Aquí se vuelve a comprobar la sesión.
@@ -97,5 +115,11 @@ export class AppComponent {
     if (!esPublica && !this.authService.estaAutenticado()) {
       this.router.navigate(['/login'], { replaceUrl: true });
     }
+  }
+
+  private actualizarVisibilidadMenu(url: string): void {
+    const ruta = url.split(/[?#]/, 1)[0];
+    const esPublica = RUTAS_PUBLICAS.some(r => ruta === r || ruta.startsWith(r + '/'));
+    this.mostrarMenu.set(this.authService.estaAutenticado() && !esPublica);
   }
 }

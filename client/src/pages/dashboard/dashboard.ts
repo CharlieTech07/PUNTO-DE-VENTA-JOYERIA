@@ -1,12 +1,11 @@
 // client/src/pages/dashboard/dashboard.ts
-import { Component, OnInit, HostListener, inject, ChangeDetectorRef, DestroyRef } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef, DestroyRef } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
-import { MenuComponent } from '../../components/menu/menu';
 import { InventarioService, InventarioItem } from '../../services/inventario_sucursal.service';
 import { SucursalesService, Sucursal } from '../../services/sucursales.services';
 import { LanguageService } from '../../services/lenguage.service';
@@ -14,16 +13,16 @@ import { TranslatePipe } from '../../services/translate.pipe';
 import { ProductosService } from '../../services/productos.service';
 import { AuthService } from '../../services/auth.service';
 import { MetalesService, PreciosMetales } from '../../services/metales.service';
-import { puedeVer, primeraVistaPermitida } from '../../models/permisos';
+import { puedeVer } from '../../models/permisos';
 import { EmpleadosComponent } from '../empleados/empleados';
 import { SucursalesComponent } from '../sucursales/sucursales';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, CurrencyPipe, RouterLink, MenuComponent, EmpleadosComponent, SucursalesComponent, TranslatePipe],
+  imports: [CommonModule, CurrencyPipe, RouterLink, EmpleadosComponent, SucursalesComponent, TranslatePipe],
   templateUrl: './dashboard.html',
-  styleUrls: ['./dashboard.css']
+  styleUrls: ['./dashboard.css', './dashboard-indicadores.css']
 })
 export class DashboardComponent implements OnInit {
   private route = inject(ActivatedRoute);
@@ -36,7 +35,7 @@ export class DashboardComponent implements OnInit {
   readonly languageService = inject(LanguageService);
   private destroyRef = inject(DestroyRef);
 
-  public vistaActiva: string = primeraVistaPermitida(this.authService.obtenerUsuario()?.rol);
+  public vistaActiva = 'apartados';
   public tituloVista: string = '';
   public segmentoSeleccionado: string = 'dia';
 
@@ -156,16 +155,18 @@ export class DashboardComponent implements OnInit {
   };
 
   ngOnInit(): void {
-    this.cambiarVista(this.vistaActiva, false);
     this.cargarDatosBackend();
 
     this.route.fragment
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((fragmento) => {
-        if (fragmento) {
-          this.cambiarVista(fragmento, false);
-        }
+      .subscribe(fragmento => {
+        this.cambiarVista(fragmento ?? this.primeraVistaDashboardPermitida(), false);
+        this.cd.markForCheck();
       });
+  }
+
+  private primeraVistaDashboardPermitida(): string {
+    return Object.keys(this.titulosPorVista).find(vista => puedeVer(this.usuario?.rol, vista)) ?? 'apartados';
   }
 
   public cargarDatosBackend(): void {
@@ -221,9 +222,8 @@ export class DashboardComponent implements OnInit {
     // Si el rol no tiene permiso para ese módulo, se abre el primero que sí puede ver
     this.vistaActiva = this.titulosPorVista[vista] && puedeVer(rol, vista)
       ? vista
-      : primeraVistaPermitida(rol);
+      : this.primeraVistaDashboardPermitida();
     this.tituloVista = this.titulosPorVista[this.vistaActiva] ?? '';
-    window.location.hash = this.vistaActiva;
 
     // El precio de los metales se consulta la primera vez que se abre esa pantalla
     if (this.vistaActiva === 'metal' && !this.preciosMetales && !this.cargandoMetales) {
@@ -237,14 +237,6 @@ export class DashboardComponent implements OnInit {
 
   public seleccionarSegmento(segmento: string): void {
     this.segmentoSeleccionado = segmento;
-  }
-
-  @HostListener('window:hashchange')
-  onHashChange(): void {
-    const seccion = window.location.hash.replace('#', '') || primeraVistaPermitida(this.usuario?.rol);
-    if (seccion !== this.vistaActiva) {
-      this.cambiarVista(seccion, false);
-    }
   }
 
 }

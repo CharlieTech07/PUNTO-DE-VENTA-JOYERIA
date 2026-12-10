@@ -1,4 +1,3 @@
-@if (modo === 'directorio') {
 <div class="rejilla rejilla--3">
   <article class="kpi">
     <div class="etiqueta">{{ 'Total Personal' | translate }}</div>
@@ -112,34 +111,13 @@
       </table>
     </div>
   </article>
-  </div>
-}
 
-@if (modo === 'alta' || editandoId) {
-  <!-- Formulario de alta en su propio módulo; en Empleados solo aparece al editar. -->
-  @if (mensajeExito) {
-    <div class="aviso-exito" role="status">
-      <span>{{ mensajeExito }}</span>
-      @if (modo === 'alta') {
-        <a routerLink="/dashboard" fragment="empleados">Ver empleados</a>
-      }
-    </div>
-  }
-  <article class="tarjeta">
-    <div class="tarjeta__cabecera">
-      <svg viewBox="0 0 24 24">
-        <circle cx="12" cy="8" r="3.6" />
-        <path d="M4 20a8 8 0 0116 0" />
-        <path d="M18 3.5v5M15.5 6h5" />
-      </svg>
-      <h2 class="tarjeta__titulo">{{ editandoId ? 'Editar Personal' : 'Dar de alta' }}</h2>
-      @if (editandoId) {
-        <button type="button" class="tarjeta__accion boton boton--fantasma" (click)="cancelarEdicion()">
-          Cancelar
-        </button>
-      }
-    </div>
-
+  <!-- MODAL DE ALTA / EDICIÓN -->
+  <app-modal
+    [abierto]="modalAbierto"
+    [subtitulo]="'Personal'"
+    [titulo]="editandoId ? 'Editar Personal' : 'Dar de alta'"
+    (cerrar)="cancelarEdicion()">
     <form (ngSubmit)="guardar()">
       <div class="campo">
         <label class="etiqueta">Nombres *</label>
@@ -222,5 +200,5 @@
           : 'Como Gerente solo puedes dar de alta Cajeros, y únicamente en tu sucursal.' }}
       </p>
     </form>
-  </article>
-}
+  </app-modal>
+</div>
