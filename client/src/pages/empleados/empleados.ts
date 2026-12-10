@@ -1,6 +1,7 @@
-import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { UsuariosService, Empleado, NuevoEmpleadoPayload } from '../../services/usuarios.services';
 import { SucursalesService, Sucursal } from '../../services/sucursales.services';
 import { AuthService } from '../../services/auth.service';
@@ -27,11 +28,13 @@ function limpiarUsuario(texto: string): string {
 @Component({
   selector: 'app-empleados',
   standalone: true,
-  imports: [CommonModule, FormsModule, ModalComponent, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './empleados.html',
   styleUrls: ['./empleados.css']
 })
 export class EmpleadosComponent implements OnInit {
+  @Input() modo: 'directorio' | 'alta' = 'directorio';
+
   private usuariosService = inject(UsuariosService);
   private sucursalesService = inject(SucursalesService);
   private authService = inject(AuthService);
@@ -47,7 +50,7 @@ export class EmpleadosComponent implements OnInit {
   public cargando: boolean = true;
   public guardando: boolean = false;
   public editandoId: number | null = null;
-  public modalAbierto: boolean = false;
+  public mensajeExito: string | null = null;
   // Mientras no lo escriban a mano, el usuario se sugiere solo con nombre y apellido
   private usuarioEscritoAMano = false;
 
@@ -101,19 +104,20 @@ export class EmpleadosComponent implements OnInit {
   }
 
   public cargarDatos(): void {
-    this.cargando = true;
-
-    this.usuariosService.obtenerUsuarios().subscribe({
-      next: (empleados) => {
-        this.listaEmpleados = empleados;
-        this.cargando = false;
-        this.cd.detectChanges();
-      },
-      error: (err) => {
-        console.error('Error al cargar empleados:', err);
-        this.cargando = false;
-      }
-    });
+    if (this.modo === 'directorio') {
+      this.cargando = true;
+      this.usuariosService.obtenerUsuarios().subscribe({
+        next: (empleados) => {
+          this.listaEmpleados = empleados;
+          this.cargando = false;
+          this.cd.detectChanges();
+        },
+        error: (err) => {
+          console.error('Error al cargar empleados:', err);
+          this.cargando = false;
+        }
+      });
+    }
 
     this.sucursalesService.getSucursales().subscribe({
       next: (sucursales) => {
@@ -185,6 +189,8 @@ export class EmpleadosComponent implements OnInit {
   }
 
   public guardar(): void {
+    this.mensajeExito = null;
+
     if (!this.formulario.nombres.trim() || !this.formulario.apellido_paterno.trim() || !this.formulario.correo.trim()) {
       this.toast.mostrar('Completa los campos obligatorios (*)', 'aviso');
       return;
@@ -234,16 +240,9 @@ export class EmpleadosComponent implements OnInit {
       this.usuariosService.crearUsuario(payload).subscribe({
         next: (resp) => {
           this.guardando = false;
-          this.toast.mostrar(
-            resp.correoEnviado
-              ? this.language.t('Empleado {nombre} creado. Se envió la bienvenida a {correo}.')
-                  .replace('{nombre}', resp.usuario.nombres)
-                  .replace('{correo}', resp.usuario.correo)
-              : this.language.t('Empleado {nombre} creado, pero no se pudo enviar el correo de bienvenida.')
-                  .replace('{nombre}', resp.usuario.nombres),
-            resp.correoEnviado ? 'ok' : 'aviso',
-            4500
-          );
+          this.mensajeExito = resp.correoEnviado
+            ? `¡${resp.usuario.nombres} quedó registrado! Se envió la bienvenida a ${resp.usuario.correo}. Puedes dar de alta a otra persona o consultar el directorio.`
+            : `¡${resp.usuario.nombres} quedó registrado! No se pudo enviar el correo de bienvenida. Puedes dar de alta a otra persona o consultar el directorio.`;
           this.cancelarEdicion();
           this.cargarDatos();
         },
