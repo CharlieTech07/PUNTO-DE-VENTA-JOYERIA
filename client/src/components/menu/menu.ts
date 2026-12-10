@@ -113,17 +113,6 @@ export class MenuComponent implements OnInit {
       ]
     },
     {
-      vista: 'alta-usuarios',
-      titulo: 'Alta de usuarios',
-      ruta: '/alta-usuarios',
-      svgPath: [
-        'M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2',
-        'M10 11a4 4 0 100-8 4 4 0 000 8',
-        'M19 8v6',
-        'M16 11h6'
-      ]
-    },
-    {
       vista: 'metal',
       titulo: 'Precio del metal',
       ruta: '/dashboard',
