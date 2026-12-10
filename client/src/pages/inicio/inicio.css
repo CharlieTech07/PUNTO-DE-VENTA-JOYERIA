@@ -306,6 +306,101 @@
   border-radius: 14px;
 }
 
+/* ---------- Indicador de caja, atajo, filtros y skeletons ---------- */
+
+.caja-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+  border: 1px solid var(--border-color-dark);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.caja-pill__punto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.caja-pill--abierta {
+  color: var(--verde, #8bbf74);
+  background: rgba(139, 191, 116, 0.12);
+  border-color: rgba(139, 191, 116, 0.35);
+}
+
+.caja-pill--cerrada {
+  color: var(--ambar, #e0a44e);
+  background: rgba(224, 164, 78, 0.14);
+  border-color: rgba(224, 164, 78, 0.4);
+}
+
+.caja-pill:hover {
+  filter: brightness(1.08);
+}
+
+.search-shortcut {
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color-dark);
+  background: var(--superficie, #3a2e22);
+  color: var(--subtitle-color-dark);
+  font-family: var(--font-secondary);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.filtros-vitrina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: -10px 0 22px;
+}
+
+.filtro-select,
+.filtro-chip,
+.filtro-limpiar {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color-dark);
+  background: var(--superficie, #3a2e22);
+  color: var(--text-color-dark);
+  font-family: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.filtro-select:hover,
+.filtro-chip:hover {
+  border-color: var(--oro-medio, #c9a96a);
+}
+
+.filtro-chip--activo {
+  background: var(--oro-tenue, rgba(224, 194, 137, 0.14));
+  border-color: var(--btn-bg-dark);
+  color: var(--btn-bg-dark);
+  font-weight: 500;
+}
+
+.filtro-limpiar {
+  background: transparent;
+  color: var(--subtitle-color-dark);
+  border-style: dashed;
+}
+
+.filtro-limpiar:hover {
+  color: var(--text-color-dark);
+  border-color: var(--btn-bg-dark);
+}
+
 /* En pantallas medianas el carrito baja debajo de la vitrina para conservar
    el espacio necesario para leer y operar las tarjetas. */
 @media (max-width: 1120px) {

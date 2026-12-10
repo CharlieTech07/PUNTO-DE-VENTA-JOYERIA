@@ -119,6 +119,346 @@ body {
 .reportes input[type="date"] { color-scheme: dark; }
 html[data-tema="claro"] .reportes input[type="date"] { color-scheme: light; }
 
+/* Foco visible consistente para navegación con teclado */
+:focus-visible {
+  outline: 2px solid var(--oro, #e0c289);
+  outline-offset: 2px;
+}
+
+/* Notificaciones flotantes (toasts) globales */
+.olimpo-toast-stack {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.olimpo-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radio-sm, 10px);
+  background: var(--superficie, #3a2e22);
+  color: var(--texto, #f6eee2);
+  border: 1px solid var(--oro-borde, rgba(224, 194, 137, 0.25));
+  box-shadow: var(--sombra, 0 18px 40px rgba(0, 0, 0, 0.35));
+  font-size: 0.88rem;
+  line-height: 1.35;
+  animation: olimpoToastIn 0.2s ease-out;
+}
+
+.olimpo-toast--ok {
+  border-left: 4px solid var(--verde, #8bbf74);
+}
+
+.olimpo-toast--error {
+  border-left: 4px solid var(--rojo, #d97a6c);
+}
+
+.olimpo-toast--aviso {
+  border-left: 4px solid var(--ambar, #e0a44e);
+}
+
+.olimpo-toast__cerrar {
+  background: transparent;
+  border: 0;
+  color: var(--texto-3, #a08d76);
+  font-size: 1rem;
+  line-height: 1;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.olimpo-toast__cerrar:hover {
+  color: var(--texto, #f6eee2);
+}
+
+@keyframes olimpoToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Skeleton loaders reutilizables */
+.card--skeleton {
+  pointer-events: none;
+}
+
+.skeleton-box {
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--superficie-2, #453727) 25%,
+    var(--superficie-3, #4f4030) 50%,
+    var(--superficie-2, #453727) 75%
+  );
+  background-size: 200% 100%;
+  animation: olimpoShimmer 1.35s infinite linear;
+}
+
+.skeleton-img {
+  width: 100%;
+  aspect-ratio: 1.2;
+  margin-bottom: 16px;
+}
+
+.skeleton-pill {
+  width: 42%;
+  height: 22px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.skeleton-title {
+  width: 78%;
+  height: 24px;
+  margin-bottom: 10px;
+}
+
+.skeleton-text {
+  width: 60%;
+  height: 16px;
+  margin-bottom: 16px;
+}
+
+.skeleton-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--oro-borde, rgba(224, 194, 137, 0.18));
+}
+
+.skeleton-price {
+  width: 34%;
+  height: 24px;
+}
+
+.skeleton-btn {
+  width: 32%;
+  height: 36px;
+}
+
+@keyframes olimpoShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Modal reutilizable para formularios CRUD */
+.olimpo-modal-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(11, 8, 5, 0.72);
+  backdrop-filter: blur(4px);
+  overflow-y: auto;
+  animation: olimpoFadeIn 0.18s ease-out;
+}
+
+.olimpo-modal-caja {
+  width: min(760px, 100%);
+  max-height: calc(100vh - 40px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radio, 14px);
+  background: var(--superficie, #3a2e22);
+  color: var(--texto, #f6eee2);
+  border: 1px solid var(--oro-borde, rgba(224, 194, 137, 0.25));
+  box-shadow: var(--sombra, 0 18px 40px rgba(0, 0, 0, 0.45));
+  overflow: hidden;
+  animation: olimpoToastIn 0.2s ease-out;
+}
+
+.olimpo-modal-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--oro-borde, rgba(224, 194, 137, 0.18));
+  background: var(--fondo-barra, #1c1610);
+}
+
+.olimpo-modal-subtitulo {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--oro-medio, #c9a96a);
+  margin-bottom: 4px;
+}
+
+.olimpo-modal-titulo {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.45rem;
+  font-weight: 500;
+  color: var(--texto, #f6eee2);
+}
+
+.olimpo-modal-cerrar {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--oro-borde, rgba(224, 194, 137, 0.2));
+  background: transparent;
+  color: var(--texto-2, #d6c7b2);
+  font-size: 1.35rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.olimpo-modal-cerrar:hover {
+  background: var(--oro-tenue, rgba(224, 194, 137, 0.14));
+  color: var(--oro, #e0c289);
+}
+
+.olimpo-modal-cuerpo {
+  padding: 22px 24px 24px;
+  overflow-y: auto;
+}
+
+@keyframes olimpoFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.olimpo-confirmacion-mensaje {
+  margin: 0 0 22px;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--texto-2, #d6c7b2);
+}
+
+.olimpo-confirmacion-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.olimpo-confirmacion-btn {
+  min-height: 40px;
+  padding: 9px 18px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: filter 0.15s ease, background-color 0.15s ease;
+}
+
+.olimpo-confirmacion-btn--cancelar {
+  border: 1px solid var(--oro-borde, rgba(224, 194, 137, 0.25));
+  background: transparent;
+  color: var(--texto-2, #d6c7b2);
+}
+
+.olimpo-confirmacion-btn--cancelar:hover {
+  background: var(--oro-tenue, rgba(224, 194, 137, 0.14));
+  color: var(--texto, #f6eee2);
+}
+
+.olimpo-confirmacion-btn--primario {
+  border: 0;
+  background: var(--oro, #e0c289);
+  color: var(--sobre-oro, #2e2418);
+}
+
+.olimpo-confirmacion-btn--peligro {
+  border: 0;
+  background: var(--rojo, #d97a6c);
+  color: #fff;
+}
+
+.olimpo-confirmacion-btn--primario:hover,
+.olimpo-confirmacion-btn--peligro:hover {
+  filter: brightness(1.08);
+}
+
+/* Medida y proporción uniforme para botones en todos los módulos */
+.btn-principal,
+.btn-secundario,
+.btn-oro,
+.btn-volver,
+.boton,
+.btn-dashboard {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 18px;
+  border-radius: var(--radio-sm, 10px);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, filter 0.18s ease, transform 0.1s ease;
+}
+
+.btn-principal:active:not(:disabled),
+.btn-secundario:active:not(:disabled),
+.btn-oro:active:not(:disabled),
+.btn-volver:active:not(:disabled),
+.boton:active:not(:disabled),
+.btn-dashboard:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-editar,
+.btn-editar-item,
+.btn-eliminar-item,
+.btn-accion-tabla {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.acciones-tabla {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
 /* El menú compartido deja una pestaña estrecha; hover o foco de teclado lo abren. */
 html body:has(app-menu) {
   padding-left: var(--menu-pestana) !important;

@@ -17,4 +17,8 @@ export class ReportesService {
   generar(datos: { id_sucursal: number; fecha_inicio: string; fecha_fin: string; idioma: 'es' | 'en' }): Observable<RespuestaReporte> {
     return this.http.post<RespuestaReporte>('/api/reportes', datos);
   }
+
+  previsualizar(datos: { id_sucursal: number; fecha_inicio: string; fecha_fin: string; idioma: 'es' | 'en' }): Observable<Blob> {
+    return this.http.post('/api/reportes/vista-previa', datos, { responseType: 'blob' });
+  }
 }

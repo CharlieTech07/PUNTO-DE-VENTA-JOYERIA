@@ -38,17 +38,6 @@ BEGIN
     RETURNING id INTO v_sucursal_id;
   END IF;
 
-  IF EXISTS (SELECT 1 FROM public.usuarios WHERE rol = 'Administrador'::public.rol_usuario) THEN
-    RAISE EXCEPTION 'Ya existe un Administrador global. El esquema permite solo uno.';
-  END IF;
-
-  IF EXISTS (
-    SELECT 1 FROM public.usuarios
-    WHERE rol = 'Gerente'::public.rol_usuario AND id_sucursal = v_sucursal_id
-  ) THEN
-    RAISE EXCEPTION 'Ya existe un Gerente asignado a la sucursal %.', v_nombre_sucursal;
-  END IF;
-
   IF EXISTS (
     SELECT 1 FROM public.usuarios
     WHERE lower(correo) IN (lower(v_admin_correo), lower(v_gerente_correo), lower(v_cajero_correo))

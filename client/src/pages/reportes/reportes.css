@@ -23,11 +23,17 @@
 .reportes__periodos button[aria-pressed="true"]::after { content: " ✓"; font-weight: 900; }
 .reportes__periodos button:focus-visible { outline: 3px solid #fff0cc; outline-offset: 3px; }
 .reportes form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: end; }
+.reportes__acciones { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; }
 .reportes label { display: grid; gap: 8px; font-size: .9rem; color: var(--texto-secundario, #c7bba9); }
 .reportes input, .reportes select { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--oro-borde, rgba(224,194,137,.25)); border-radius: 8px; color: var(--texto, #f6eee2); background: var(--fondo-barra, #1c1610); }
 .reportes input[readonly] { opacity: .8; }
 .reportes button { min-height: 46px; border: 0; border-radius: 8px; padding: 11px 18px; color: var(--sobre-oro, #2e2418); background: var(--oro, #e0c289); font-weight: 700; cursor: pointer; }
 .reportes button:disabled { cursor: wait; opacity: .55; }
+.reportes .reportes__boton-previa { color: var(--oro, #e0c289); border: 1px solid var(--oro-borde, rgba(224,194,137,.35)); background: transparent; }
+.reportes__cargando-previa { margin: 20px 0 0; color: var(--texto-secundario, #c7bba9); }
+.reportes__vista-previa { margin-top: 28px; padding: clamp(18px, 3vw, 28px); border: 1px solid var(--oro-borde, rgba(224,194,137,.18)); border-radius: 16px; background: var(--superficie, #3a2e22); box-shadow: 0 18px 50px #0002; }
+.reportes__vista-previa h2 { margin: 0 0 16px; font-size: 1.25rem; }
+.reportes__vista-previa iframe { display: block; width: 100%; height: min(78vh, 900px); min-height: 520px; border: 1px solid var(--oro-borde, rgba(224,194,137,.2)); border-radius: 8px; background: #fff; }
 .reportes__nota { margin: 22px 0 0; color: var(--texto-secundario, #c7bba9); font-size: .88rem; line-height: 1.6; }
 .reportes__mensaje { display: grid; gap: 5px; margin: 20px 0 0; padding: 14px 16px; border-radius: 9px; }
 .reportes__mensaje--error { color: #ffd4ca; background: #8c302533; border: 1px solid #ce7664; }
@@ -36,4 +42,7 @@
 @media (max-width: 760px) {
   .reportes { padding: 80px 18px 28px; }
   .reportes form { grid-template-columns: 1fr; }
+  .reportes__acciones { flex-direction: column; }
+  .reportes__acciones button { width: 100%; }
+  .reportes__vista-previa iframe { height: 70vh; min-height: 420px; }
 }

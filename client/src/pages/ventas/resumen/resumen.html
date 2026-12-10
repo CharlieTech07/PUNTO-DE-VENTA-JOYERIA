@@ -41,8 +41,8 @@
                 <span class="pieza-detalle">{{ item.tipo_metal }} {{ item.kilataje }}</span>
               </td>
               <td class="num">{{ item.cantidad }}</td>
-              <td class="num">{{ item.precio_unitario | currency:'USD':'symbol':'1.2-2' }}</td>
-              <td class="num">{{ item.precio_unitario * item.cantidad | currency:'USD':'symbol':'1.2-2' }}</td>
+              <td class="num">{{ item.precio_unitario | currency:'MXN':'symbol-narrow':'1.2-2' }}</td>
+              <td class="num">{{ item.precio_unitario * item.cantidad | currency:'MXN':'symbol-narrow':'1.2-2' }}</td>
             </tr>
           }
         </tbody>
@@ -50,9 +50,9 @@
     </div>
 
     <dl class="totales">
-      <div><dt>{{ 'Subtotal' | translate }}</dt><dd>{{ carrito.subtotal() | currency:'USD':'symbol':'1.2-2' }}</dd></div>
-      <div><dt>{{ 'IVA 16%' | translate }}</dt><dd>{{ carrito.iva() | currency:'USD':'symbol':'1.2-2' }}</dd></div>
-      <div class="totales__total"><dt>{{ 'Total' | translate }}</dt><dd>{{ carrito.total() | currency:'USD':'symbol':'1.2-2' }}</dd></div>
+      <div><dt>{{ 'Subtotal' | translate }}</dt><dd>{{ carrito.subtotal() | currency:'MXN':'symbol-narrow':'1.2-2' }}</dd></div>
+      <div><dt>{{ 'IVA 16%' | translate }}</dt><dd>{{ carrito.iva() | currency:'MXN':'symbol-narrow':'1.2-2' }}</dd></div>
+      <div class="totales__total"><dt>{{ 'Total' | translate }}</dt><dd>{{ carrito.total() | currency:'MXN':'symbol-narrow':'1.2-2' }}</dd></div>
     </dl>
     <p class="nota">{{ 'Los precios ya incluyen IVA.' | translate }}</p>
 
@@ -129,17 +129,17 @@
                 <tr>
                   <td class="num">{{ item.cantidad }}</td>
                   <td>{{ item.nombre }} · {{ item.tipo_metal }} {{ item.kilataje }}</td>
-                  <td class="num">{{ sinIva(item.precio_unitario) | currency:'USD':'symbol':'1.2-2' }}</td>
-                  <td class="num">{{ sinIva(item.precio_unitario * item.cantidad) | currency:'USD':'symbol':'1.2-2' }}</td>
+                  <td class="num">{{ sinIva(item.precio_unitario) | currency:'MXN':'symbol-narrow':'1.2-2' }}</td>
+                  <td class="num">{{ sinIva(item.precio_unitario * item.cantidad) | currency:'MXN':'symbol-narrow':'1.2-2' }}</td>
                 </tr>
               }
             </tbody>
           </table>
 
           <dl class="factura__totales">
-            <div><dt>{{ 'Subtotal' | translate }}</dt><dd>{{ carrito.subtotal() | currency:'USD':'symbol':'1.2-2' }}</dd></div>
-            <div><dt>{{ 'IVA 16%' | translate }}</dt><dd>{{ carrito.iva() | currency:'USD':'symbol':'1.2-2' }}</dd></div>
-            <div class="factura__total"><dt>{{ 'Total' | translate }}</dt><dd>{{ carrito.total() | currency:'USD':'symbol':'1.2-2' }} MXN</dd></div>
+            <div><dt>{{ 'Subtotal' | translate }}</dt><dd>{{ carrito.subtotal() | currency:'MXN':'symbol-narrow':'1.2-2' }}</dd></div>
+            <div><dt>{{ 'IVA 16%' | translate }}</dt><dd>{{ carrito.iva() | currency:'MXN':'symbol-narrow':'1.2-2' }}</dd></div>
+            <div class="factura__total"><dt>{{ 'Total' | translate }}</dt><dd>{{ carrito.total() | currency:'MXN':'symbol-narrow':'1.2-2' }} MXN</dd></div>
           </dl>
           @if (formaPago()) {
             <!-- PUE: pago en una sola exhibición; los meses sin intereses los financia el banco -->

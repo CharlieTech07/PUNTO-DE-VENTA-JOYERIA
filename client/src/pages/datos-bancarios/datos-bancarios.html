@@ -5,21 +5,24 @@
       <h1 class="titulo-pantalla">{{ 'Datos bancarios' | translate }}</h1>
       <p class="subtitulo">{{ (esAdmin ? 'Registra y mantén actualizadas las cuentas y formas de pago del negocio.' : 'Consulta las cuentas bancarias disponibles para tu sucursal.') | translate }}</p>
     </div>
-    <button type="button" class="btn-secundario" (click)="volverAlDashboard()">← {{ 'Volver a módulos' | translate }}</button>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      @if (esAdmin) {
+        <button type="button" class="btn-principal" (click)="abrirModalNuevo()">+ {{ 'Nueva cuenta' | translate }}</button>
+      }
+      <button type="button" class="btn-secundario" (click)="volverAlDashboard()">← {{ 'Volver a módulos' | translate }}</button>
+    </div>
   </header>
 
   @if (aviso) { <div class="aviso aviso-ok" role="status">{{ aviso | translate }}</div> }
-  @if (error) { <div class="aviso aviso-error" role="alert">{{ error | translate }}</div> }
+  @if (error && !modalAbierto) { <div class="aviso aviso-error" role="alert">{{ error | translate }}</div> }
 
   @if (esAdmin) {
-  <section class="tarjeta">
-    <div class="tarjeta-cabecera">
-      <div>
-        <span class="etiqueta">{{ (enEdicion ? 'Actualizar registro' : 'Nuevo registro') | translate }}</span>
-        <h2>{{ (enEdicion ? 'Editar cuenta bancaria' : 'Dar de alta cuenta bancaria') | translate }}</h2>
-      </div>
-      @if (enEdicion) { <button type="button" class="btn-secundario" (click)="cancelarEdicion()">{{ 'Cancelar edición' | translate }}</button> }
-    </div>
+  <app-modal
+    [abierto]="modalAbierto"
+    [subtitulo]="enEdicion ? 'Actualizar registro' : 'Nuevo registro'"
+    [titulo]="enEdicion ? 'Editar cuenta bancaria' : 'Dar de alta cuenta bancaria'"
+    (cerrar)="cancelarEdicion()">
+    @if (error) { <div class="aviso aviso-error" role="alert" style="margin-bottom: 14px;">{{ error | translate }}</div> }
     <form (ngSubmit)="guardar()" class="formulario-grid">
       <div class="campo"><label for="sucursal-cuenta">{{ 'Sucursal' | translate }} *</label><select id="sucursal-cuenta" name="id_sucursal" [(ngModel)]="formulario.id_sucursal" required><option [ngValue]="0" disabled>{{ 'Selecciona una sucursal' | translate }}</option>@for (sucursal of sucursales; track sucursal.id) { <option [ngValue]="sucursal.id">{{ sucursal.nombre }}</option> }</select></div>
       <div class="campo"><label for="alias-cuenta">{{ 'Alias de la cuenta' | translate }} *</label><input id="alias-cuenta" name="alias" [(ngModel)]="formulario.alias" maxlength="80" required placeholder="Ej. Cuenta principal" /></div>
@@ -30,9 +33,12 @@
       <div class="campo"><label for="clabe">{{ 'CLABE interbancaria' | translate }}</label><input id="clabe" name="clabe" [(ngModel)]="formulario.clabe" inputmode="numeric" maxlength="18" pattern="[0-9]{18}" autocomplete="off" /><small>{{ 'Escribe 18 dígitos. Se requiere CLABE o número de cuenta.' | translate }}</small></div>
       <div class="campo"><label for="moneda">{{ 'Moneda' | translate }} *</label><input id="moneda" name="moneda" [(ngModel)]="formulario.moneda" maxlength="3" required /></div>
       <div class="campo"><label for="forma-pago">{{ 'Forma de pago asociada' | translate }}</label><input id="forma-pago" name="forma_pago" [(ngModel)]="formulario.forma_pago" maxlength="100" placeholder="Ej. Transferencia" /></div>
-      <div class="acciones"><button class="btn-principal" type="submit" [disabled]="guardando">{{ (guardando ? 'Guardando…' : (enEdicion ? 'Guardar cambios' : 'Registrar cuenta')) | translate }}</button></div>
+      <div class="acciones">
+        <button class="btn-principal" type="submit" [disabled]="guardando">{{ (guardando ? 'Guardando…' : (enEdicion ? 'Guardar cambios' : 'Registrar cuenta')) | translate }}</button>
+        <button type="button" class="btn-secundario" (click)="cancelarEdicion()">{{ 'Cancelar' | translate }}</button>
+      </div>
     </form>
-  </section>
+  </app-modal>
   }
 
   <section class="tarjeta">

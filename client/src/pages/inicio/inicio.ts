@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, ElementRef, HostListener, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule, CurrencyPipe, UpperCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -10,6 +10,8 @@ import { InventarioService } from '../../services/inventario_sucursal.service';
 import { AuthService } from '../../services/auth.service';
 import { TranslatePipe } from '../../services/translate.pipe';
 import { CarritoService } from '../../services/carrito.service';
+import { CajaService } from '../../services/caja.service';
+import { ToastService } from '../../services/toast.service';
 import { VentasComponent } from '../ventas/ventas';
 
 export interface ProductoVisual {
@@ -44,20 +46,44 @@ export class InicioComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly carrito = inject(CarritoService);
+  private readonly cajaService = inject(CajaService);
+  private readonly toast = inject(ToastService);
   private readonly translatedProducts = new Map<number, Partial<Record<CampoTraducible, string>>>();
 
+  @ViewChild('buscadorInput') buscadorInput?: ElementRef<HTMLInputElement>;
+
   public terminoBusqueda = '';
+  public filtroMetal = '';
+  public filtroSucursal = '';
+  public soloDisponibles = false;
   public products: ProductoVisual[] = [];
   public cargando = true;
   public errorCarga = false;
   public nombreSucursal = '';
   public esAdmin = false;
+  public estadoCaja: 'cargando' | 'abierta' | 'cerrada' = 'cargando';
+  public readonly skeletons = [1, 2, 3, 4, 5, 6];
 
   ngOnInit(): void {
     this.language.lang$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(lang => this.updateCatalogTranslations(lang));
     this.cargarVitrina();
+    this.cargarEstadoCaja();
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  public atajoBuscador(evento: KeyboardEvent): void {
+    const activo = document.activeElement as HTMLElement | null;
+    const escribiendo = activo && (activo.tagName === 'INPUT' || activo.tagName === 'TEXTAREA' || activo.tagName === 'SELECT');
+    const esCtrlK = (evento.ctrlKey || evento.metaKey) && evento.key.toLowerCase() === 'k';
+    const esBarra = evento.key === '/' && !escribiendo;
+
+    if (esCtrlK || esBarra) {
+      evento.preventDefault();
+      this.buscadorInput?.nativeElement.focus();
+      this.buscadorInput?.nativeElement.select();
+    }
   }
 
   public productText(product: ProductoVisual, field: CampoTraducible): string {
@@ -130,28 +156,79 @@ export class InicioComponent implements OnInit {
       });
   }
 
+  public cargarEstadoCaja(): void {
+    this.estadoCaja = 'cargando';
+    this.cajaService.obtenerEstado()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: res => {
+          this.estadoCaja = res.turno ? 'abierta' : 'cerrada';
+          this.changeDetector.detectChanges();
+        },
+        error: () => {
+          this.estadoCaja = 'cerrada';
+          this.changeDetector.detectChanges();
+        }
+      });
+  }
+
+  public get metalesDisponibles(): string[] {
+    const metales = new Set(
+      this.products
+        .map(p => p.tipo_metal?.trim())
+        .filter((m): m is string => !!m)
+    );
+    return Array.from(metales).sort((a, b) => a.localeCompare(b));
+  }
+
+  public get sucursalesDisponibles(): string[] {
+    const sucursales = new Set(
+      this.products
+        .map(p => p.nombre_sucursal?.trim())
+        .filter((s): s is string => !!s)
+    );
+    return Array.from(sucursales).sort((a, b) => a.localeCompare(b));
+  }
+
+  public get hayFiltrosActivos(): boolean {
+    return !!(this.terminoBusqueda.trim() || this.filtroMetal || this.filtroSucursal || this.soloDisponibles);
+  }
+
+  public limpiarFiltros(): void {
+    this.terminoBusqueda = '';
+    this.filtroMetal = '';
+    this.filtroSucursal = '';
+    this.soloDisponibles = false;
+  }
+
   public get productosFiltrados(): ProductoVisual[] {
     const query = this.terminoBusqueda.trim().toLocaleLowerCase();
-    if (!query) {
-      return this.products;
-    }
 
-    return this.products.filter(product =>
-      product.nombre.toLocaleLowerCase().includes(query) ||
-      product.tipo_metal.toLocaleLowerCase().includes(query) ||
-      product.descripcion.toLocaleLowerCase().includes(query)
-    );
+    return this.products.filter(product => {
+      if (this.soloDisponibles && (product.stock ?? 0) <= 0) return false;
+      if (this.filtroMetal && product.tipo_metal?.trim() !== this.filtroMetal) return false;
+      if (this.filtroSucursal && product.nombre_sucursal?.trim() !== this.filtroSucursal) return false;
+      if (!query) return true;
+
+      return (
+        product.nombre.toLocaleLowerCase().includes(query) ||
+        product.tipo_metal.toLocaleLowerCase().includes(query) ||
+        product.descripcion.toLocaleLowerCase().includes(query)
+      );
+    });
   }
 
   public agregarAlCarrito(product: ProductoVisual): void {
     const resultado = this.carrito.agregar(product);
     if (resultado === 'otra-sucursal') {
-      alert(this.language.t('Una venta solo puede incluir piezas de una sucursal. Vacía el carrito para cambiar de sucursal.'));
+      this.toast.mostrar('Una venta solo puede incluir piezas de una sucursal. Vacía el carrito para cambiar de sucursal.', 'aviso', 4200);
       return;
     }
     if (resultado === 'sin-existencias') {
-      alert(this.language.t('No hay más existencias disponibles para esta pieza.'));
+      this.toast.mostrar('No hay más existencias disponibles para esta pieza.', 'aviso');
+      return;
     }
+    this.toast.mostrar('Pieza agregada a la venta.', 'ok', 1800);
   }
 
   private imagenLocalProducto(product: ProductoVisual): string {

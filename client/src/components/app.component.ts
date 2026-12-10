@@ -1,6 +1,10 @@
 import { Component, HostListener, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { AuthService } from '../services/auth.service';
+import { ToastService } from '../services/toast.service';
+import { ConfirmacionService } from '../services/confirmacion.service';
+import { ModalComponent } from './modal/modal';
+import { TranslatePipe } from '../services/translate.pipe';
 
 // Pantallas que se pueden ver sin sesión iniciada
 const RUTAS_PUBLICAS = ['/login', '/privacidad', '/terminos', '/confirmar-lectura'];
@@ -8,13 +12,60 @@ const RUTAS_PUBLICAS = ['/login', '/privacidad', '/terminos', '/confirmar-lectur
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet],
-  template: '<router-outlet></router-outlet>',
+  imports: [RouterOutlet, ModalComponent, TranslatePipe],
+  template: `
+    <router-outlet></router-outlet>
+
+    <app-modal
+      [abierto]="!!confirmacion.actual()"
+      [subtitulo]="'Confirmación'"
+      [titulo]="confirmacion.actual()?.titulo || 'Confirmar acción'"
+      (cerrar)="confirmacion.responder(false)">
+      @if (confirmacion.actual(); as solicitud) {
+        <p class="olimpo-confirmacion-mensaje">{{ solicitud.mensaje }}</p>
+        <div class="olimpo-confirmacion-acciones">
+          <button
+            type="button"
+            class="olimpo-confirmacion-btn olimpo-confirmacion-btn--cancelar"
+            (click)="confirmacion.responder(false)">
+            {{ (solicitud.textoCancelar || 'Cancelar') | translate }}
+          </button>
+          <button
+            type="button"
+            class="olimpo-confirmacion-btn"
+            [class.olimpo-confirmacion-btn--peligro]="solicitud.peligroso"
+            [class.olimpo-confirmacion-btn--primario]="!solicitud.peligroso"
+            (click)="confirmacion.responder(true)">
+            {{ (solicitud.textoConfirmar || 'Confirmar') | translate }}
+          </button>
+        </div>
+      }
+    </app-modal>
+
+    @if (toast.mensajes().length > 0) {
+      <div class="olimpo-toast-stack" aria-live="polite" aria-atomic="true">
+        @for (mensaje of toast.mensajes(); track mensaje.id) {
+          <div class="olimpo-toast" [class]="'olimpo-toast olimpo-toast--' + mensaje.tipo" role="status">
+            <span>{{ mensaje.texto | translate }}</span>
+            <button
+              type="button"
+              class="olimpo-toast__cerrar"
+              [attr.aria-label]="'Cerrar' | translate"
+              (click)="toast.cerrar(mensaje.id)">
+              ×
+            </button>
+          </div>
+        }
+      </div>
+    }
+  `,
   styles: [':host { display: block; }']
 })
 export class AppComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
+  public readonly toast = inject(ToastService);
+  public readonly confirmacion = inject(ConfirmacionService);
 
   // Al usar "Atrás", el navegador puede mostrar la página tal como estaba (copia guardada),
   // sin pasar por los guards de las rutas. Aquí se vuelve a comprobar la sesión.

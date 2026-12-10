@@ -7,6 +7,16 @@
         {{ 'VITRINA DE MERCANCÍA' | translate }}@if (nombreSucursal) { · {{ nombreSucursal | uppercase }} }
       </span>
       <div class="header-actions">
+        @if (estadoCaja !== 'cargando') {
+          <a
+            routerLink="/caja"
+            class="caja-pill"
+            [class.caja-pill--abierta]="estadoCaja === 'abierta'"
+            [class.caja-pill--cerrada]="estadoCaja === 'cerrada'">
+            <span class="caja-pill__punto" aria-hidden="true"></span>
+            {{ (estadoCaja === 'abierta' ? 'Caja abierta' : 'Caja cerrada · Abrir turno') | translate }}
+          </a>
+        }
         <span class="item-count">{{ productosFiltrados.length }} {{ 'piezas en inventario' | translate }}</span>
         <button type="button" class="btn-dashboard" routerLink="/dashboard">
           {{ 'Ir al Dashboard' | translate }}
@@ -19,16 +29,74 @@
   <div class="search-bar">
     <span class="material-icons search-icon" aria-hidden="true">search</span>
     <input
+      #buscadorInput
       type="search"
       [attr.aria-label]="'Buscar pieza, piedra o metal...' | translate"
       [(ngModel)]="terminoBusqueda"
       [placeholder]="'Buscar pieza, piedra o metal...' | translate">
+    <kbd class="search-shortcut" aria-hidden="true">/</kbd>
   </div>
+
+  @if (!cargando && !errorCarga && products.length > 0) {
+    <div class="filtros-vitrina" role="region" [attr.aria-label]="'Filtros de catálogo' | translate">
+      @if (metalesDisponibles.length > 1) {
+        <select
+          class="filtro-select"
+          [(ngModel)]="filtroMetal"
+          [attr.aria-label]="'Filtrar por metal' | translate">
+          <option value="">{{ 'Todos los metales' | translate }}</option>
+          @for (metal of metalesDisponibles; track metal) {
+            <option [value]="metal">{{ metal }}</option>
+          }
+        </select>
+      }
+
+      @if (esAdmin && sucursalesDisponibles.length > 1) {
+        <select
+          class="filtro-select"
+          [(ngModel)]="filtroSucursal"
+          [attr.aria-label]="'Filtrar por sucursal' | translate">
+          <option value="">{{ 'Todas las sucursales' | translate }}</option>
+          @for (sucursal of sucursalesDisponibles; track sucursal) {
+            <option [value]="sucursal">{{ sucursal }}</option>
+          }
+        </select>
+      }
+
+      <button
+        type="button"
+        class="filtro-chip"
+        [class.filtro-chip--activo]="soloDisponibles"
+        [attr.aria-pressed]="soloDisponibles"
+        (click)="soloDisponibles = !soloDisponibles">
+        {{ 'Solo disponibles' | translate }}
+      </button>
+
+      @if (hayFiltrosActivos) {
+        <button type="button" class="filtro-limpiar" (click)="limpiarFiltros()">
+          {{ 'Limpiar filtros' | translate }}
+        </button>
+      }
+    </div>
+  }
 
   <div class="ventas-layout">
     <section class="vitrina" [attr.aria-label]="'VITRINA DE MERCANCÍA' | translate">
       @if (cargando) {
-        <p class="no-results">{{ 'Consultando joyas en PostgreSQL...' | translate }}</p>
+        <div class="grid-container" aria-busy="true" [attr.aria-label]="'Cargando catálogo...' | translate">
+          @for (s of skeletons; track s) {
+            <div class="card card--skeleton" aria-hidden="true">
+              <div class="skeleton-box skeleton-img"></div>
+              <div class="skeleton-box skeleton-pill"></div>
+              <div class="skeleton-box skeleton-title"></div>
+              <div class="skeleton-box skeleton-text"></div>
+              <div class="skeleton-footer">
+                <div class="skeleton-box skeleton-price"></div>
+                <div class="skeleton-box skeleton-btn"></div>
+              </div>
+            </div>
+          }
+        </div>
       } @else if (errorCarga) {
         <p class="no-results" role="alert">{{ 'No se pudieron cargar los productos.' | translate }}</p>
       } @else {
@@ -52,7 +120,7 @@
               }
               <div class="product-stock">{{ 'Disponibles' | translate }}: {{ product.stock }}</div>
               <div class="card-footer">
-                <span class="price">{{ product.precio_venta | currency:'USD':'symbol':'1.0-0' }}</span>
+                <span class="price">{{ product.precio_venta | currency:'MXN':'symbol-narrow':'1.2-2' }}</span>
                 <button type="button" class="btn-add" [disabled]="product.stock === 0" (click)="agregarAlCarrito(product)">
                   {{ (product.stock === 0 ? 'AGOTADO' : 'AGREGAR') | translate }}
                 </button>

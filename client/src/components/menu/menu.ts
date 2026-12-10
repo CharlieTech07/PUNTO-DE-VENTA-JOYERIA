@@ -41,6 +41,7 @@ export class MenuComponent implements OnInit {
   public usuarioActual: UsuarioSesionLocal | null = null;
   public menuFijado = false;
   public menuCerradoPorBoton = false;
+  public temaActual: 'claro' | 'oscuro' = 'oscuro';
 
   // Orden del menú: Inicio, Caja, Reportes, Productos, Inventario, Sucursales, Empleados, Precio del metal, Módulos.
   // Qué ve cada rol se define en models/permisos.ts
@@ -188,6 +189,15 @@ export class MenuComponent implements OnInit {
     }
   }
 
+  public alternarTema(): void {
+    const siguiente = this.temaActual === 'claro' ? 'oscuro' : 'claro';
+    this.temaActual = siguiente;
+    document.documentElement.dataset['tema'] = siguiente;
+    try {
+      localStorage.setItem(this.CLAVE_TEMA, siguiente);
+    } catch {}
+  }
+
   public cerrarSesion(): void {
     this.authService.cerrarSesion();
     // replaceUrl: la pantalla con sesión no queda como entrada del historial
@@ -198,8 +208,10 @@ export class MenuComponent implements OnInit {
     try {
       const valor = localStorage.getItem(this.CLAVE_TEMA);
       const tema = valor === 'claro' || valor === 'oscuro' ? valor : 'oscuro';
+      this.temaActual = tema;
       document.documentElement.dataset['tema'] = tema;
     } catch {
+      this.temaActual = 'oscuro';
       document.documentElement.dataset['tema'] = 'oscuro';
     }
   }

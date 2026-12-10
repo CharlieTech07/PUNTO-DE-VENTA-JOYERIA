@@ -10,14 +10,14 @@
   @for (item of carrito.items(); track item.id_inventario) {
     <div class="ticket__renglon">
       <span>{{ item.nombre }}</span>
-      <span>{{ item.precio_unitario * item.cantidad | currency:'USD':'symbol':'1.2-2' }}</span>
+      <span>{{ item.precio_unitario * item.cantidad | currency:'MXN':'symbol-narrow':'1.2-2' }}</span>
     </div>
-    <div class="ticket__sub">{{ item.cantidad }} x {{ item.precio_unitario | currency:'USD':'symbol':'1.2-2' }}</div>
+    <div class="ticket__sub">{{ item.cantidad }} x {{ item.precio_unitario | currency:'MXN':'symbol-narrow':'1.2-2' }}</div>
   }
   <div class="ticket__corte"></div>
-  <div class="ticket__renglon"><span>{{ 'Subtotal' | translate }}</span><span>{{ carrito.subtotal() | currency:'USD':'symbol':'1.2-2' }}</span></div>
-  <div class="ticket__renglon"><span>{{ 'IVA 16%' | translate }}</span><span>{{ carrito.iva() | currency:'USD':'symbol':'1.2-2' }}</span></div>
-  <div class="ticket__renglon ticket__total"><span>{{ 'Total' | translate }}</span><span>{{ carrito.total() | currency:'USD':'symbol':'1.2-2' }}</span></div>
+  <div class="ticket__renglon"><span>{{ 'Subtotal' | translate }}</span><span>{{ carrito.subtotal() | currency:'MXN':'symbol-narrow':'1.2-2' }}</span></div>
+  <div class="ticket__renglon"><span>{{ 'IVA 16%' | translate }}</span><span>{{ carrito.iva() | currency:'MXN':'symbol-narrow':'1.2-2' }}</span></div>
+  <div class="ticket__renglon ticket__total"><span>{{ 'Total' | translate }}</span><span>{{ carrito.total() | currency:'MXN':'symbol-narrow':'1.2-2' }}</span></div>
 
   @if (pagos(); as lista) {
     <div class="ticket__corte"></div>
@@ -25,12 +25,12 @@
     @for (pago of lista; track $index) {
       <div class="ticket__renglon">
         <span>{{ nombreMetodo[pago.metodo] | translate }}</span>
-        <span>{{ pago.monto | currency:'USD':'symbol':'1.2-2' }}</span>
+        <span>{{ pago.monto | currency:'MXN':'symbol-narrow':'1.2-2' }}</span>
       </div>
       <!-- Recibido y cambio solo si el cliente no pagó exacto -->
       @if (pago.recibido != null && pago.recibido !== pago.monto) {
-        <div class="ticket__renglon ticket__sub"><span>{{ 'Recibido' | translate }}</span><span>{{ pago.recibido | currency:'USD':'symbol':'1.2-2' }}</span></div>
-        <div class="ticket__renglon ticket__sub"><span>{{ 'Cambio' | translate }}</span><span>{{ (pago.cambio ?? 0) | currency:'USD':'symbol':'1.2-2' }}</span></div>
+        <div class="ticket__renglon ticket__sub"><span>{{ 'Recibido' | translate }}</span><span>{{ pago.recibido | currency:'MXN':'symbol-narrow':'1.2-2' }}</span></div>
+        <div class="ticket__renglon ticket__sub"><span>{{ 'Cambio' | translate }}</span><span>{{ (pago.cambio ?? 0) | currency:'MXN':'symbol-narrow':'1.2-2' }}</span></div>
       }
       @if (pago.referencia) {
         <div class="ticket__renglon ticket__sub">

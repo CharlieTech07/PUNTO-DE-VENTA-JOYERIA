@@ -325,8 +325,8 @@
                   <td>{{ languageService.catalogPhrase(producto.tipo_metal) }}</td>
                   <td>{{ producto.kilataje || '—' }}</td>
                   <td class="celda-num">{{ producto.peso_gramos }}</td>
-                  <td class="celda-monto">{{ producto.precio_compra | currency:'USD':'symbol':'1.0-0' }}</td>
-                  <td class="celda-monto">{{ producto.precio_venta | currency:'USD':'symbol':'1.0-0' }}</td>
+                  <td class="celda-monto">{{ producto.precio_compra | currency:'MXN':'symbol-narrow':'1.2-2' }}</td>
+                  <td class="celda-monto">{{ producto.precio_venta | currency:'MXN':'symbol-narrow':'1.2-2' }}</td>
                 </tr>
               } @empty {
                 <tr>
@@ -349,7 +349,7 @@
     </article>
     <article class="kpi">
       <div class="etiqueta">{{ 'Valor del inventario' | translate }}</div>
-      <div class="kpi__valor">{{ valorTotalInventario | currency:'USD':'symbol':'1.0-0' }}</div>
+      <div class="kpi__valor">{{ valorTotalInventario | currency:'MXN':'symbol-narrow':'1.2-2' }}</div>
       <div class="kpi__nota">{{ 'A precio de venta vigente' | translate }}</div>
     </article>
     <article
@@ -414,7 +414,7 @@
               <td>{{ item.kilataje || '—' }}</td>
               <td><strong>{{ item.nombre_sucursal }}</strong></td>
               <td>{{ item.ubicacion_vitrina }}</td>
-              <td class="celda-monto">{{ item.precio_venta | currency:'USD':'symbol':'1.0-0' }}</td>
+              <td class="celda-monto">{{ item.precio_venta | currency:'MXN':'symbol-narrow':'1.2-2' }}</td>
               <td class="celda-num">{{ item.stock }}</td>
               <td>
                 @if (item.stock <= item.stock_minimo) {

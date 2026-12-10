@@ -5,26 +5,29 @@
       <span class="etiqueta">{{ 'Gestión Operativa' | translate }}</span>
       <h1 class="titulo-pantalla">{{ 'Control de Inventario' | translate }}</h1>
     </div>
-    <button type="button" class="btn-volver" (click)="volverAlDashboard()">
-      <svg viewBox="0 0 24 24">
-        <path d="M19 12H5M12 19l-7-7 7-7" />
-      </svg>
-      {{ 'Volver al Dashboard' | translate }}
-    </button>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      @if (esGerente) {
+        <button type="button" class="btn-oro" (click)="abrirModalNuevo()">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+          {{ 'Asignar stock' | translate }}
+        </button>
+      }
+      <button type="button" class="btn-volver" (click)="volverAlDashboard()">
+        <svg viewBox="0 0 24 24">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        {{ 'Volver al Dashboard' | translate }}
+      </button>
+    </div>
   </header>
 
-  <!-- Formulario: solo visible para el Gerente, y solo afecta a su sucursal -->
+  <!-- Modal: solo visible para el Gerente, y solo afecta a su sucursal -->
   @if (esGerente) {
-    <!-- Tarjeta de Asignación / Modificación de Stock -->
-    <section class="tarjeta">
-      <div class="tarjeta-cabecera">
-        <svg viewBox="0 0 24 24">
-          <path d="M12 3l-3 6 3 12 3-12-3-6z" />
-          <path d="M6 3h12l3 6-9 12L3 9z" />
-        </svg>
-        <h2>{{ 'Asignar o Modificar Stock en Tienda' | translate }}</h2>
-      </div>
-
+    <app-modal
+      [abierto]="modalAbierto"
+      [subtitulo]="'Gestión Operativa'"
+      [titulo]="'Asignar o Modificar Stock en Tienda'"
+      (cerrar)="cancelarEdicionStock()">
       <form (ngSubmit)="guardarStock()" class="formulario-grid">
         <div class="campo">
           <label class="etiqueta">{{ 'Sucursal asignada' | translate }}</label>
@@ -87,12 +90,10 @@
             <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
             {{ (guardando ? 'Guardando existencias...' : (inventarioEditandoId !== null ? 'Actualizar existencias' : 'Guardar Existencias')) | translate }}
           </button>
-          @if (inventarioEditandoId !== null) {
-            <button type="button" class="btn-volver" (click)="cancelarEdicionStock()">{{ 'Cancelar' | translate }}</button>
-          }
+          <button type="button" class="btn-volver" (click)="cancelarEdicionStock()">{{ 'Cancelar' | translate }}</button>
         </div>
       </form>
-    </section>
+    </app-modal>
   } @else {
     <section class="tarjeta">
       <p class="nota-permiso">{{ 'Solo el Gerente de cada sucursal puede agregar o modificar existencias en el inventario.' | translate }}</p>
@@ -154,7 +155,7 @@
                 <td>{{ language.catalogPhrase(item.tipo_metal) }} {{ item.kilataje || '' }}</td>
                 <td>{{ item.ubicacion_vitrina }}</td>
                 <td class="col-num celda-stock">{{ item.stock }}</td>
-                <td class="col-num celda-precio">{{ item.precio_venta | currency:'USD':'symbol':'1.0-0' }}</td>
+                <td class="col-num celda-precio">{{ item.precio_venta | currency:'MXN':'symbol-narrow':'1.2-2' }}</td>
                 <td class="col-center">
                   @if (item.stock <= item.stock_minimo) {
                     <span class="insignia insignia-aviso">{{ 'Stock bajo' | translate }}</span>
@@ -163,18 +164,20 @@
                   }
                 </td>
                 <td class="col-center">
-                  <button
-                    type="button"
-                    class="btn-oro"
-                    (click)="editarStock(item)">
-                    {{ 'Editar' | translate }}
-                  </button>
-                  <button
-                    type="button"
-                    class="btn-eliminar-item"
-                    (click)="eliminarIndividual(item.id, item.nombre_producto)">
-                    {{ 'Eliminar' | translate }}
-                  </button>
+                  <div class="acciones-tabla">
+                    <button
+                      type="button"
+                      class="btn-editar-item"
+                      (click)="editarStock(item)">
+                      {{ 'Editar' | translate }}
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-eliminar-item"
+                      (click)="eliminarIndividual(item.id, item.nombre_producto)">
+                      {{ 'Eliminar' | translate }}
+                    </button>
+                  </div>
                 </td>
               </tr>
             }
