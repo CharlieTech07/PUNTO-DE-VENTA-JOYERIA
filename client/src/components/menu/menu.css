@@ -30,7 +30,9 @@
   font-family: var(--sans, "Jost", "Segoe UI", system-ui, sans-serif);
   text-align: left;
   transform: translateX(calc(-100% + var(--menu-pestana, 36px)));
-  transition: transform 0.28s ease;
+  /* El menú se vuelve a montar al navegar entre módulos. Sin transición,
+     la barra no vuelve a deslizarse al entrar en cada pantalla. */
+  transition: none;
 }
 
 .menu-olimpo:hover,

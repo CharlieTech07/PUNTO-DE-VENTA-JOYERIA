@@ -260,7 +260,7 @@ router.post('/usuarios', verificarToken, permitirRoles('Administrador', 'Gerente
       return res.status(409).json({ error: 'Ese nombre de usuario ya está ocupado. Elige otro.' });
     }
     if (error.code === '23505') {
-      return res.status(409).json({ error: 'Ya existe un usuario con este correo, o ya hay un Administrador / un Gerente para esa sucursal.' });
+      return res.status(409).json({ error: 'Ya existe un usuario con este correo.' });
     }
     if (error.code === '23514') {
       return res.status(400).json({ error: 'Inconsistencia de sucursal para el rol asignado.' });

@@ -5,7 +5,9 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ProductosService } from '../../services/productos.service';
 import { LanguageService } from '../../services/lenguage.service';
+import { ConfirmacionService } from '../../services/confirmacion.service';
 import { TranslatePipe } from '../../services/translate.pipe';
+import { ModalComponent } from '../../components/modal/modal';
 
 interface FormularioProducto {
   nombre: string;
@@ -23,7 +25,7 @@ const TAMANO_MAX_IMAGEN = 5 * 1024 * 1024; // 5 MB, igual que en el servidor
 @Component({
   selector: 'app-productos',
   standalone: true,
-  imports: [CommonModule, FormsModule, CurrencyPipe, TranslatePipe],
+  imports: [CommonModule, FormsModule, CurrencyPipe, TranslatePipe, ModalComponent],
   templateUrl: './productos.html',
   styleUrls: ['./productos.css']
 })
@@ -31,6 +33,7 @@ export class ProductosComponent implements OnInit {
   private productosService = inject(ProductosService);
   readonly languageService = inject(LanguageService);
   private router = inject(Router);
+  private confirmacion = inject(ConfirmacionService);
   private cd = inject(ChangeDetectorRef);
 
   @ViewChild('inputFoto') inputFoto?: ElementRef<HTMLInputElement>;
@@ -46,6 +49,7 @@ export class ProductosComponent implements OnInit {
   // null = se está registrando una pieza nueva; con id = se está editando esa pieza
   productoEditandoId: number | null = null;
   imagenActual: string | null = null; // foto guardada de la pieza que se edita
+  modalAbierto: boolean = false;
 
   aviso: { tipo: 'ok' | 'error'; texto: string } | null = null;
   private temporizadorAviso: any;
@@ -117,10 +121,16 @@ export class ProductosComponent implements OnInit {
   }
 
   // ---------- Edición ----------
+  abrirModalNuevo(): void {
+    this.cancelarEdicion();
+    this.modalAbierto = true;
+  }
+
   editarProducto(item: any): void {
     this.productoEditandoId = item.id;
     this.imagenActual = item.imagen_base64 || null;
     this.limpiarFoto();
+    this.modalAbierto = true;
 
     // Si el metal guardado no está en la lista, se agrega para que el selector lo muestre
     if (item.tipo_metal && !this.metales.includes(item.tipo_metal)) {
@@ -139,11 +149,11 @@ export class ProductosComponent implements OnInit {
     };
 
     this.cd.detectChanges();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   cancelarEdicion(): void {
     this.productoEditandoId = null;
+    this.modalAbierto = false;
     this.imagenActual = null;
     this.formulario = this.formularioVacio();
     this.limpiarFoto();
@@ -208,10 +218,13 @@ export class ProductosComponent implements OnInit {
   }
 
   // ---------- Eliminar ----------
-  borrarProducto(id: number, nombre: string): void {
-    const confirmacion = confirm(
-      this.languageService.t('¿Estás seguro de eliminar "{item}" de la base de datos?').replace('{item}', nombre)
-    );
+  async borrarProducto(id: number, nombre: string): Promise<void> {
+    const confirmacion = await this.confirmacion.pedir({
+      titulo: 'Eliminar pieza',
+      mensaje: this.languageService.t('¿Estás seguro de eliminar "{item}" de la base de datos?').replace('{item}', nombre),
+      textoConfirmar: 'Eliminar',
+      peligroso: true
+    });
     if (!confirmacion) return;
 
     this.productosService.eliminarProducto(id).subscribe({

@@ -64,7 +64,7 @@
   border-radius: var(--radio-sm); background: var(--fondo); color: var(--texto); font: inherit;
 }
 .caja-boton,
-.caja-link { display: inline-flex; justify-content: center; align-items: center; min-height: 42px; padding: 10px 15px; border-radius: var(--radio-sm); font: inherit; text-decoration: none; cursor: pointer; }
+.caja-link { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 40px; padding: 9px 18px; border-radius: var(--radio-sm); font: inherit; font-size: .8rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; text-decoration: none; cursor: pointer; transition: background-color .18s ease, filter .18s ease; }
 .caja-boton { border: 1px solid transparent; }
 .caja-boton:disabled { opacity: .55; cursor: not-allowed; }
 .caja-boton--principal { width: 100%; margin-top: 8px; background: var(--oro); color: var(--fondo); font-weight: 600; }

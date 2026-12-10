@@ -8,6 +8,8 @@ import { AuthService } from '../../services/auth.service';
 import { CajaService, CorteCaja, EstadoCaja, TipoMovimientoCaja } from '../../services/caja.service';
 import { LanguageService } from '../../services/lenguage.service';
 import { SucursalesService, Sucursal } from '../../services/sucursales.services';
+import { ToastService } from '../../services/toast.service';
+import { ConfirmacionService } from '../../services/confirmacion.service';
 import { TranslatePipe } from '../../services/translate.pipe';
 
 @Component({
@@ -22,6 +24,8 @@ export class CajaComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly language = inject(LanguageService);
   private readonly sucursalesService = inject(SucursalesService);
+  private readonly toast = inject(ToastService);
+  private readonly confirmacion = inject(ConfirmacionService);
 
   public readonly usuario = this.authService.obtenerUsuario();
   public readonly estado = signal<EstadoCaja>({ turno: null, resumen: null });
@@ -95,6 +99,7 @@ export class CajaComponent implements OnInit {
     this.enviar(() => this.cajaService.abrir(inicial, this.esAdministrador ? Number(this.idSucursal) : undefined), () => {
       this.efectivoInicial = '';
       this.aviso.set('Caja abierta correctamente.');
+      this.toast.mostrar('Caja abierta correctamente.', 'ok');
       this.cargar();
     });
   }
@@ -116,20 +121,28 @@ export class CajaComponent implements OnInit {
       this.montoMovimiento = '';
       this.motivoMovimiento = '';
       this.aviso.set('Movimiento registrado.');
+      this.toast.mostrar('Movimiento registrado.', 'ok');
       this.cargar();
     });
   }
 
-  public cerrarCaja(): void {
+  public async cerrarCaja(): Promise<void> {
     const contado = this.leerMonto(this.efectivoContado, true);
     if (contado === null) {
       this.error.set('Escribe el efectivo contado con máximo dos decimales.');
       return;
     }
-    if (!confirm(this.avisoCierre())) return;
+    const aceptado = await this.confirmacion.pedir({
+      titulo: 'Hacer corte de caja',
+      mensaje: this.avisoCierre(),
+      textoConfirmar: 'Cerrar turno y guardar corte',
+      peligroso: true
+    });
+    if (!aceptado) return;
     this.enviar(() => this.cajaService.cerrar(contado), () => {
       this.efectivoContado = '';
       this.aviso.set('El corte de caja se guardó correctamente.');
+      this.toast.mostrar('El corte de caja se guardó correctamente.', 'ok');
       this.cargar();
     });
   }

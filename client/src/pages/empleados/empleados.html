@@ -1,26 +1,26 @@
 @if (modo === 'directorio') {
 <div class="rejilla rejilla--3">
   <article class="kpi">
-    <div class="etiqueta">Total Personal</div>
+    <div class="etiqueta">{{ 'Total Personal' | translate }}</div>
     <div class="kpi__valor">{{ listaEmpleados.length }}</div>
-    <div class="kpi__nota">{{ esAdmin ? 'Usuarios en base de datos' : 'Empleados de tu sucursal' }}</div>
+    <div class="kpi__nota">{{ (esAdmin ? 'Usuarios en el sistema' : 'Empleados de tu sucursal') | translate }}</div>
   </article>
   <article class="kpi">
-    <div class="etiqueta">Personal activo</div>
+    <div class="etiqueta">{{ 'Personal activo' | translate }}</div>
     <div class="kpi__valor">{{ totalActivos }}</div>
-    <div class="kpi__nota kpi__nota--sube">Con acceso al sistema</div>
+    <div class="kpi__nota kpi__nota--sube">{{ 'Con acceso al sistema' | translate }}</div>
   </article>
   @if (esAdmin) {
     <article class="kpi">
-      <div class="etiqueta">Sucursales</div>
+      <div class="etiqueta">{{ 'Sucursales' | translate }}</div>
       <div class="kpi__valor">{{ listaSucursales.length }}</div>
-      <div class="kpi__nota">Tiendas operativas</div>
+      <div class="kpi__nota">{{ 'Tiendas operativas' | translate }}</div>
     </article>
   } @else {
     <article class="kpi">
-      <div class="etiqueta">Mi sucursal</div>
+      <div class="etiqueta">{{ 'Mi sucursal' | translate }}</div>
       <div class="kpi__valor kpi__valor--texto">{{ usuarioActual?.nombre_sucursal }}</div>
-      <div class="kpi__nota">Solo ves y gestionas a tu equipo</div>
+      <div class="kpi__nota">{{ 'Solo ves y gestionas a tu equipo' | translate }}</div>
     </article>
   }
 </div>
@@ -33,20 +33,23 @@
         <circle cx="9" cy="8" r="3.4" />
         <path d="M2.5 20a6.5 6.5 0 0113 0" />
       </svg>
-      <h2 class="tarjeta__titulo">Personal registrado</h2>
+      <h2 class="tarjeta__titulo">{{ 'Personal registrado' | translate }}</h2>
+      <button type="button" class="tarjeta__accion boton boton--primario" (click)="abrirModalNuevo()">
+        + {{ 'Nuevo empleado' | translate }}
+      </button>
     </div>
 
     <div class="tabla-envoltura">
       <table class="tabla">
         <thead>
           <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>Rol</th>
-            <th>Sucursal</th>
-            <th>Estado</th>
-            <th>Términos</th>
-            <th class="celda-acciones">Acciones</th>
+            <th>{{ 'ID' | translate }}</th>
+            <th>{{ 'Nombre' | translate }}</th>
+            <th>{{ 'Rol' | translate }}</th>
+            <th>{{ 'Sucursal' | translate }}</th>
+            <th>{{ 'Estado' | translate }}</th>
+            <th>{{ 'Términos' | translate }}</th>
+            <th class="celda-acciones">{{ 'Acciones' | translate }}</th>
           </tr>
         </thead>
         <tbody>
@@ -211,7 +214,7 @@
       }
 
       <button type="submit" [disabled]="guardando" class="boton boton--primario boton--bloque">
-        {{ guardando ? (editandoId ? 'Guardando en pos_olimpo...' : 'Creando y enviando bienvenida...') : (editandoId ? 'Guardar Cambios' : 'Crear usuario') }}
+        {{ (guardando ? (editandoId ? 'Guardando cambios...' : 'Creando y enviando bienvenida...') : (editandoId ? 'Guardar Cambios' : 'Crear usuario')) | translate }}
       </button>
       <p class="campo__ayuda">
         {{ esAdmin

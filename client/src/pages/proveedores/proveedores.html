@@ -5,20 +5,21 @@
       <h1 class="titulo-pantalla">{{ 'Proveedores' | translate }}</h1>
       <p class="subtitulo">{{ 'Registra y mantén actualizados los datos de tus proveedores.' | translate }}</p>
     </div>
-    <button type="button" class="btn-secundario" (click)="volverAlDashboard()">← {{ 'Volver a módulos' | translate }}</button>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <button type="button" class="btn-principal" (click)="abrirModalNuevo()">+ {{ 'Nuevo proveedor' | translate }}</button>
+      <button type="button" class="btn-secundario" (click)="volverAlDashboard()">← {{ 'Volver a módulos' | translate }}</button>
+    </div>
   </header>
 
   @if (aviso) { <div class="aviso aviso-ok" role="status">{{ aviso | translate }}</div> }
-  @if (error) { <div class="aviso aviso-error" role="alert">{{ error | translate }}</div> }
+  @if (error && !modalAbierto) { <div class="aviso aviso-error" role="alert">{{ error | translate }}</div> }
 
-  <section class="tarjeta formulario-tarjeta">
-    <div class="tarjeta-cabecera">
-      <div>
-        <span class="etiqueta">{{ (enEdicion ? 'Actualizar registro' : 'Nuevo registro') | translate }}</span>
-        <h2>{{ (enEdicion ? 'Editar proveedor' : 'Dar de alta proveedor') | translate }}</h2>
-      </div>
-      @if (enEdicion) { <button type="button" class="btn-secundario" (click)="cancelarEdicion()">{{ 'Cancelar edición' | translate }}</button> }
-    </div>
+  <app-modal
+    [abierto]="modalAbierto"
+    [subtitulo]="enEdicion ? 'Actualizar registro' : 'Nuevo registro'"
+    [titulo]="enEdicion ? 'Editar proveedor' : 'Dar de alta proveedor'"
+    (cerrar)="cancelarEdicion()">
+    @if (error) { <div class="aviso aviso-error" role="alert" style="margin-bottom: 14px;">{{ error | translate }}</div> }
     <form (ngSubmit)="guardar()" class="formulario-grid">
       <div class="campo"><label for="nombre">{{ 'Nombre comercial' | translate }} *</label><input id="nombre" name="nombre" [(ngModel)]="formulario.nombre" required maxlength="150" [placeholder]="'Ej. Joyería del Centro' | translate" /></div>
       <div class="campo"><label for="contacto">{{ 'Persona de contacto' | translate }}</label><input id="contacto" name="contacto" [(ngModel)]="formulario.contacto" maxlength="150" /></div>
@@ -26,9 +27,12 @@
       <div class="campo"><label for="correo">{{ 'Correo electrónico' | translate }}</label><input id="correo" name="correo" [(ngModel)]="formulario.correo" type="email" maxlength="150" /></div>
       <div class="campo"><label for="rfc">{{ 'RFC / Identificación fiscal' | translate }}</label><input id="rfc" name="rfc_identificacion" [(ngModel)]="formulario.rfc_identificacion" maxlength="20" /></div>
       <div class="campo campo-completo"><label for="direccion">{{ 'Dirección' | translate }}</label><input id="direccion" name="direccion" [(ngModel)]="formulario.direccion" maxlength="250" /></div>
-      <div class="acciones"><button class="btn-principal" type="submit" [disabled]="guardando">{{ (guardando ? 'Guardando…' : (enEdicion ? 'Guardar cambios' : 'Registrar proveedor')) | translate }}</button></div>
+      <div class="acciones">
+        <button class="btn-principal" type="submit" [disabled]="guardando">{{ (guardando ? 'Guardando…' : (enEdicion ? 'Guardar cambios' : 'Registrar proveedor')) | translate }}</button>
+        <button type="button" class="btn-secundario" (click)="cancelarEdicion()">{{ 'Cancelar' | translate }}</button>
+      </div>
     </form>
-  </section>
+  </app-modal>
 
   <section class="tarjeta">
     <div class="tarjeta-cabecera"><div><span class="etiqueta">{{ 'Directorio' | translate }}</span><h2>{{ 'Proveedores registrados' | translate }}</h2></div><span class="contador">{{ proveedores.length }} {{ 'registros' | translate }}</span></div>

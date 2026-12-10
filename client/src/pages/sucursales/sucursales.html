@@ -23,12 +23,17 @@
   </article>
 </div>
 
-<div class="rejilla" [class.rejilla--2-1]="esAdmin">
+<div class="rejilla">
   <!-- TABLA DE SUCURSALES -->
   <article class="tarjeta">
     <div class="tarjeta__cabecera">
       <svg viewBox="0 0 24 24"><path d="M3 21h18" /><path d="M5 21V8l7-5 7 5v13" /><path d="M10 21v-6h4v6" /></svg>
       <h2 class="tarjeta__titulo">{{ 'Sucursales registradas' | translate }}</h2>
+      @if (esAdmin) {
+        <button type="button" class="tarjeta__accion boton boton--primario" (click)="abrirModal()">
+          + {{ 'Nueva sucursal' | translate }}
+        </button>
+      }
     </div>
 
     @if (cargando) {
@@ -86,14 +91,13 @@
     }
   </article>
 
-  <!-- FORMULARIO DE ALTA: solo Administrador -->
+  <!-- MODAL DE ALTA: solo Administrador -->
   @if (esAdmin) {
-    <article class="tarjeta">
-      <div class="tarjeta__cabecera">
-        <svg viewBox="0 0 24 24"><path d="M3 21h18" /><path d="M5 21V8l7-5 7 5v13" /><path d="M12 11v5M9.5 13.5h5" /></svg>
-        <h2 class="tarjeta__titulo">{{ 'Dar de alta' | translate }}</h2>
-      </div>
-
+    <app-modal
+      [abierto]="modalAbierto"
+      [subtitulo]="'Sucursales'"
+      [titulo]="'Dar de alta'"
+      (cerrar)="cerrarModal()">
       <form (ngSubmit)="guardarSucursal()">
         <div class="campo">
           <label class="etiqueta">{{ 'Nombre de la sucursal *' | translate }}</label>
@@ -118,6 +122,6 @@
         </button>
         <p class="campo__ayuda">{{ 'Solo el Administrador puede dar de alta o eliminar sucursales.' | translate }}</p>
       </form>
-    </article>
+    </app-modal>
   }
 </div>

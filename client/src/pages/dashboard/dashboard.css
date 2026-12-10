@@ -123,22 +123,10 @@ html[data-tema="claro"] .cabecera__fecha {
 
 .vista {
   display: none;
-  animation: entrada 0.28s ease;
 }
 
 .vista.activa {
   display: block;
-}
-
-@keyframes entrada {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 /* ---------- 6. Tarjetas y rejillas ---------- */

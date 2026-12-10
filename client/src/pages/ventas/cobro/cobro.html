@@ -21,7 +21,7 @@
       <p>{{ 'Folio' | translate }} <span class="num">{{ registrada.folio }}</span></p>
       @if (cambioEntregar() > 0) {
         <p class="listo__cambio">
-          {{ 'Entrega de cambio' | translate }}: <b class="num">{{ cambioEntregar() | currency:'USD':'symbol':'1.2-2' }}</b>
+          {{ 'Entrega de cambio' | translate }}: <b class="num">{{ cambioEntregar() | currency:'MXN':'symbol-narrow':'1.2-2' }}</b>
         </p>
       }
       <div class="listo__acciones">
@@ -43,7 +43,7 @@
 
       <div class="total-cobrar">
         <span>{{ 'Total a cobrar' | translate }}</span>
-        <strong class="num">{{ total() | currency:'USD':'symbol':'1.2-2' }}</strong>
+        <strong class="num">{{ total() | currency:'MXN':'symbol-narrow':'1.2-2' }}</strong>
       </div>
 
       <div class="metodos" role="group" [attr.aria-label]="'Método de pago' | translate">
@@ -77,16 +77,16 @@
             <div class="rapidos">
               <button type="button" class="rapido" (click)="usarRecibido(total())">{{ 'Exacto' | translate }}</button>
               @for (monto of sugeridos(); track monto) {
-                <button type="button" class="rapido num" (click)="usarRecibido(monto)">{{ monto | currency:'USD':'symbol':'1.0-0' }}</button>
+                <button type="button" class="rapido num" (click)="usarRecibido(monto)">{{ monto | currency:'MXN':'symbol-narrow':'1.0-0' }}</button>
               }
             </div>
             <div class="cambio" [class.cambio--falta]="faltaEfectivo()">
               <span>{{ (faltaEfectivo() ? 'Faltan' : 'Cambio') | translate }}</span>
-              <strong class="num">{{ montoCambio() | currency:'USD':'symbol':'1.2-2' }}</strong>
+              <strong class="num">{{ montoCambio() | currency:'MXN':'symbol-narrow':'1.2-2' }}</strong>
             </div>
             <p class="ayuda">
               {{ 'Límite de efectivo en joyería por la Ley Antilavado:' | translate }}
-              <span class="num">{{ limiteEfectivo | currency:'USD':'symbol':'1.2-2' }}</span>
+              <span class="num">{{ limiteEfectivo | currency:'MXN':'symbol-narrow':'1.2-2' }}</span>
             </p>
           </div>
         }
@@ -157,7 +157,7 @@
                       {{ nombreMetodo[pago.metodo] | translate }}
                       @if (pago.referencia) { <small>{{ 'Ref.' | translate }} {{ pago.referencia }}</small> }
                     </span>
-                    <span class="num">{{ pago.monto | currency:'USD':'symbol':'1.2-2' }}</span>
+                    <span class="num">{{ pago.monto | currency:'MXN':'symbol-narrow':'1.2-2' }}</span>
                     <button type="button" [attr.aria-label]="'Quitar este pago' | translate" (click)="quitarPago($index)">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
                     </button>
@@ -175,7 +175,7 @@
                 </select>
                 <input class="entrada num" inputmode="decimal" autocomplete="off"
                        [attr.aria-label]="'Monto del pago' | translate"
-                       [placeholder]="('Falta' | translate) + ' ' + (falta() | currency:'USD':'symbol':'1.2-2')"
+                       [placeholder]="('Falta' | translate) + ' ' + (falta() | currency:'MXN':'symbol-narrow':'1.2-2')"
                        [value]="mixtoMonto()" (input)="mixtoMonto.set(valor($event))" (keydown.enter)="agregarPago()">
                 @if (mixtoMetodo() !== 'efectivo') {
                   <input class="entrada num ancho" autocomplete="off"
@@ -190,8 +190,8 @@
             }
             <div class="barra" aria-hidden="true"><div [style.width.%]="avance()"></div></div>
             <div class="faltante">
-              <span>{{ 'Pagado' | translate }} <b class="num">{{ pagado() | currency:'USD':'symbol':'1.2-2' }}</b></span>
-              <span>{{ 'Falta por cobrar' | translate }} <b class="num">{{ falta() | currency:'USD':'symbol':'1.2-2' }}</b></span>
+              <span>{{ 'Pagado' | translate }} <b class="num">{{ pagado() | currency:'MXN':'symbol-narrow':'1.2-2' }}</b></span>
+              <span>{{ 'Falta por cobrar' | translate }} <b class="num">{{ falta() | currency:'MXN':'symbol-narrow':'1.2-2' }}</b></span>
             </div>
           </div>
         }
@@ -203,7 +203,7 @@
           @if (guardando()) {
             {{ 'Registrando venta...' | translate }}
           } @else {
-            {{ 'Cobrar' | translate }} {{ total() | currency:'USD':'symbol':'1.2-2' }}
+            {{ 'Cobrar' | translate }} {{ total() | currency:'MXN':'symbol-narrow':'1.2-2' }}
           }
         </button>
         <button type="button" class="boton-texto" [disabled]="guardando()" (click)="cerrarSiSePuede()">{{ 'Volver a la venta' | translate }}</button>

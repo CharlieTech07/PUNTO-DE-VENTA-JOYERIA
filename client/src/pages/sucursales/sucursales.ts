@@ -5,12 +5,14 @@ import { FormsModule } from '@angular/forms';
 import { SucursalesService, Sucursal } from '../../services/sucursales.services';
 import { AuthService } from '../../services/auth.service';
 import { LanguageService } from '../../services/lenguage.service';
+import { ConfirmacionService } from '../../services/confirmacion.service';
 import { TranslatePipe } from '../../services/translate.pipe';
+import { ModalComponent } from '../../components/modal/modal';
 
 @Component({
   selector: 'app-sucursales',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, TranslatePipe, ModalComponent],
   templateUrl: './sucursales.html',
   styleUrls: ['./sucursales.css']
 })
@@ -18,6 +20,7 @@ export class SucursalesComponent implements OnInit {
   private sucursalesService = inject(SucursalesService);
   private authService = inject(AuthService);
   private languageService = inject(LanguageService);
+  private confirmacion = inject(ConfirmacionService);
   private cd = inject(ChangeDetectorRef);
 
   // Avisa al dashboard cuando se crea o elimina una sucursal, para que refresque sus datos
@@ -29,6 +32,7 @@ export class SucursalesComponent implements OnInit {
   public cargando: boolean = true;
   public errorCarga: string = '';
   public guardando: boolean = false;
+  public modalAbierto: boolean = false;
 
   public aviso: { tipo: 'ok' | 'error'; texto: string } | null = null;
   private temporizadorAviso: any;
@@ -74,6 +78,15 @@ export class SucursalesComponent implements OnInit {
     });
   }
 
+  public abrirModal(): void {
+    this.nuevaSucursal = { nombre: '', direccion: '', telefono: '' };
+    this.modalAbierto = true;
+  }
+
+  public cerrarModal(): void {
+    this.modalAbierto = false;
+  }
+
   public guardarSucursal(): void {
     if (!this.esAdmin) {
       this.mostrarAviso('error', 'Solo el Administrador puede dar de alta sucursales.');
@@ -90,6 +103,7 @@ export class SucursalesComponent implements OnInit {
         this.listaSucursales = [...this.listaSucursales, creada];
         this.nuevaSucursal = { nombre: '', direccion: '', telefono: '' };
         this.guardando = false;
+        this.modalAbierto = false;
         this.mostrarAviso('ok', this.languageService.t('Sucursal registrada correctamente.') + ` (${creada.nombre})`);
         this.cambio.emit();
       },
@@ -101,10 +115,16 @@ export class SucursalesComponent implements OnInit {
     });
   }
 
-  public eliminarSucursal(id: number, nombre: string): void {
+  public async eliminarSucursal(id: number, nombre: string): Promise<void> {
     if (!this.esAdmin) return;
     const pregunta = this.languageService.t('¿Seguro que deseas eliminar la sucursal "{item}"?').replace('{item}', nombre);
-    if (!confirm(pregunta)) return;
+    const aceptado = await this.confirmacion.pedir({
+      titulo: 'Eliminar sucursal',
+      mensaje: pregunta,
+      textoConfirmar: 'Eliminar',
+      peligroso: true
+    });
+    if (!aceptado) return;
 
     this.sucursalesService.eliminarSucursal(id).subscribe({
       next: () => {

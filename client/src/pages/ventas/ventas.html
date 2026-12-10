@@ -13,62 +13,40 @@
         <li class="venta__item">
           <div class="venta__info">
             <span class="venta__nombre">{{ item.nombre }}</span>
-            <span class="venta__detalle">{{ item.cantidad }} x {{ item.precio_unitario | currency:'USD':'symbol':'1.0-0' }}</span>
+            <span class="venta__detalle">{{ item.cantidad }} x {{ item.precio_unitario | currency:'MXN':'symbol-narrow':'1.2-2' }}</span>
           </div>
-          <span class="venta__importe">{{ item.precio_unitario * item.cantidad | currency:'USD':'symbol':'1.0-0' }}</span>
-          <div class="venta__acciones">
+          <span class="venta__importe">{{ item.precio_unitario * item.cantidad | currency:'MXN':'symbol-narrow':'1.2-2' }}</span>
+          <div class="venta__acciones venta__acciones--directas" role="group" [attr.aria-label]="('Opciones de la pieza' | translate) + ': ' + item.nombre">
             <button
               type="button"
-              class="venta__menu-toggle"
-              [attr.aria-label]="((menuAccionesAbierto() === item.id_inventario ? 'Ocultar opciones de la pieza' : 'Mostrar opciones de la pieza') | translate) + ': ' + item.nombre"
-              [attr.aria-expanded]="menuAccionesAbierto() === item.id_inventario"
-              [attr.aria-controls]="'acciones-venta-' + item.id_inventario"
+              class="venta__accion"
+              [attr.aria-label]="('Quitar una pieza de la venta' | translate) + ': ' + item.nombre"
               [disabled]="guardando()"
-              (click)="alternarAcciones(item.id_inventario)">
+              (click)="disminuirPieza(item.id_inventario)">
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m7 10 5 5 5-5"></path>
+                <path d="M5 12h14"></path>
               </svg>
             </button>
-
-            @if (menuAccionesAbierto() === item.id_inventario) {
-              <div
-                class="venta__menu"
-                role="group"
-                [id]="'acciones-venta-' + item.id_inventario"
-                [attr.aria-label]="('Opciones de la pieza' | translate) + ': ' + item.nombre"
-                (keydown.escape)="cerrarAcciones()">
-                <button
-                  type="button"
-                  class="venta__accion"
-                  [attr.aria-label]="('Quitar una pieza de la venta' | translate) + ': ' + item.nombre"
-                  [disabled]="guardando()"
-                  (click)="disminuirPieza(item.id_inventario)">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 12h14"></path>
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  class="venta__accion"
-                  [attr.aria-label]="('Agregar una pieza a la venta' | translate) + ': ' + item.nombre"
-                  [disabled]="guardando() || item.cantidad >= item.stock"
-                  (click)="aumentarPieza(item.id_inventario)">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 5v14M5 12h14"></path>
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  class="venta__accion venta__accion--eliminar"
-                  [attr.aria-label]="('Eliminar la pieza de la venta' | translate) + ': ' + item.nombre"
-                  [disabled]="guardando()"
-                  (click)="quitarPieza(item.id_inventario)">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5.5M14 11v5.5"></path>
-                  </svg>
-                </button>
-              </div>
-            }
+            <button
+              type="button"
+              class="venta__accion"
+              [attr.aria-label]="('Agregar una pieza a la venta' | translate) + ': ' + item.nombre"
+              [disabled]="guardando() || item.cantidad >= item.stock"
+              (click)="aumentarPieza(item.id_inventario)">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14"></path>
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="venta__accion venta__accion--eliminar"
+              [attr.aria-label]="('Eliminar la pieza de la venta' | translate) + ': ' + item.nombre"
+              [disabled]="guardando()"
+              (click)="quitarPieza(item.id_inventario)">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5.5M14 11v5.5"></path>
+              </svg>
+            </button>
           </div>
         </li>
       }
@@ -76,7 +54,7 @@
 
     <div class="venta__total">
       <span class="venta__total-etiqueta">{{ 'Total' | translate }}</span>
-      <strong class="venta__total-monto">{{ carrito.total() | currency:'USD':'symbol':'1.0-0' }}</strong>
+      <strong class="venta__total-monto">{{ carrito.total() | currency:'MXN':'symbol-narrow':'1.2-2' }}</strong>
       <span class="venta__piezas">
         {{ carrito.totalPiezas() }} {{ (carrito.totalPiezas() === 1 ? 'pieza en la venta' : 'piezas en la venta') | translate }}
       </span>
@@ -85,9 +63,19 @@
     <button type="button" class="venta__finalizar" (click)="abrirCobro()">
       {{ 'Cobrar' | translate }}
     </button>
-    <button type="button" class="venta__vaciar" (click)="vaciar()">
-      {{ 'Vaciar carrito' | translate }}
-    </button>
+    @if (confirmandoVaciar()) {
+      <div class="venta__confirmar-vaciar" role="alert">
+        <span>{{ '¿Vaciar el carrito? Se quitarán todas las piezas.' | translate }}</span>
+        <div class="venta__confirmar-botones">
+          <button type="button" class="venta__confirmar-si" (click)="confirmarVaciar()">{{ 'Confirmar' | translate }}</button>
+          <button type="button" class="venta__confirmar-no" (click)="cancelarVaciar()">{{ 'Cancelar' | translate }}</button>
+        </div>
+      </div>
+    } @else {
+      <button type="button" class="venta__vaciar" (click)="vaciar()">
+        {{ 'Vaciar carrito' | translate }}
+      </button>
+    }
   }
 </section>
 

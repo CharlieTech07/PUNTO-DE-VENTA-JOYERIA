@@ -1,0 +1,31 @@
+@if (abierto()) {
+  <div
+    class="olimpo-modal-fondo"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="titulo() | translate"
+    (click)="alClicFondo($event)">
+    <div class="olimpo-modal-caja">
+      <header class="olimpo-modal-cabecera">
+        <div>
+          @if (subtitulo()) {
+            <span class="olimpo-modal-subtitulo">{{ subtitulo() | translate }}</span>
+          }
+          @if (titulo()) {
+            <h2 class="olimpo-modal-titulo">{{ titulo() | translate }}</h2>
+          }
+        </div>
+        <button
+          type="button"
+          class="olimpo-modal-cerrar"
+          [attr.aria-label]="'Cerrar' | translate"
+          (click)="cerrar.emit()">
+          ×
+        </button>
+      </header>
+      <div class="olimpo-modal-cuerpo">
+        <ng-content></ng-content>
+      </div>
+    </div>
+  </div>
+}

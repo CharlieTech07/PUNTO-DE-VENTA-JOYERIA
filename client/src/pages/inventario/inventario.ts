@@ -9,11 +9,14 @@ import { TranslatePipe } from '../../services/translate.pipe';
 import { DeepLTranslationService } from '../../services/deepl-translation.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../services/auth.service';
+import { ToastService } from '../../services/toast.service';
+import { ConfirmacionService } from '../../services/confirmacion.service';
+import { ModalComponent } from '../../components/modal/modal';
 
 @Component({
   selector: 'app-inventario',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, TranslatePipe, ModalComponent],
   templateUrl: './inventario.html',
   styleUrls: ['./inventario.css']
 })
@@ -22,6 +25,8 @@ export class InventarioComponent implements OnInit {
   private inventarioService = inject(InventarioService);
   private productosService = inject(ProductosService);
   private authService = inject(AuthService);
+  private toast = inject(ToastService);
+  private confirmacion = inject(ConfirmacionService);
   private cd = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly deepL = inject(DeepLTranslationService);
@@ -35,6 +40,7 @@ export class InventarioComponent implements OnInit {
   public guardando: boolean = false;
   public seleccionarTodos: boolean = false;
   public inventarioEditandoId: number | null = null;
+  public modalAbierto: boolean = false;
 
   public nuevoRegistro = {
     id_sucursal: (this.usuario?.id_sucursal ?? null) as number | null, // siempre la del gerente
@@ -159,11 +165,11 @@ export class InventarioComponent implements OnInit {
 
   public guardarStock(): void {
     if (!this.esGerente) {
-      alert(this.language.t('Solo el Gerente de la sucursal puede agregar productos al inventario.'));
+      this.toast.mostrar('Solo el Gerente de la sucursal puede agregar productos al inventario.', 'aviso');
       return;
     }
     if (!this.nuevoRegistro.id_producto) {
-      alert(this.language.t('Debes seleccionar una sucursal y una joya válidas.'));
+      this.toast.mostrar('Debes seleccionar una sucursal y una joya válidas.', 'aviso');
       return;
     }
 
@@ -180,21 +186,28 @@ export class InventarioComponent implements OnInit {
       next: () => {
         this.guardando = false;
         this.inventarioEditandoId = null;
-        alert(this.language.t('Stock guardado correctamente en pos_olimpo'));
+        this.modalAbierto = false;
+        this.toast.mostrar('Existencias guardadas correctamente.', 'ok');
         this.cargarDatos();
       },
       error: (err) => {
         this.guardando = false;
         console.error('Error del servidor:', err);
-        const detalle = err.error?.error || 'No se pudo guardar el stock en la base de datos';
-        alert(this.language.t(detalle));
+        const detalle = err.error?.error || 'No se pudieron guardar las existencias.';
+        this.toast.mostrar(detalle, 'error', 4200);
         this.cd.detectChanges();
       }
     });
   }
 
+  public abrirModalNuevo(): void {
+    this.cancelarEdicionStock();
+    this.modalAbierto = true;
+  }
+
   public editarStock(item: InventarioItem): void {
     this.inventarioEditandoId = item.id;
+    this.modalAbierto = true;
     this.nuevoRegistro = {
       id_sucursal: Number(item.id_sucursal),
       id_producto: Number(item.id_producto),
@@ -204,11 +217,11 @@ export class InventarioComponent implements OnInit {
       stock_minimo: Number(item.stock_minimo),
       ubicacion_vitrina: item.ubicacion_vitrina ?? ''
     };
-    document.querySelector('.inventario-header')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   public cancelarEdicionStock(): void {
     this.inventarioEditandoId = null;
+    this.modalAbierto = false;
     this.nuevoRegistro = {
       id_sucursal: this.usuario?.id_sucursal ?? null,
       id_producto: this.catalogoProductos[0] ? Number(this.catalogoProductos[0].id) : null,
@@ -226,41 +239,57 @@ export class InventarioComponent implements OnInit {
     return this.listaInventario.filter(item => item.seleccionado);
   }
 
-  public eliminarIndividual(id: number, pieza: string): void {
+  public async eliminarIndividual(id: number, pieza: string): Promise<void> {
     const confirmacion = this.language.t('¿Eliminar las existencias de "{item}" en esta tienda?')
       .replace('{item}', pieza);
-    if (!confirm(confirmacion)) return;
+    const aceptado = await this.confirmacion.pedir({
+      titulo: 'Eliminar existencias',
+      mensaje: confirmacion,
+      textoConfirmar: 'Eliminar',
+      peligroso: true
+    });
+    if (!aceptado) return;
 
     this.inventarioService.eliminarInventario(id).subscribe({
       next: () => {
         this.listaInventario = this.listaInventario.filter(item => item.id !== id);
+        this.toast.mostrar('Registro eliminado del inventario.', 'ok');
         this.cd.detectChanges();
       },
       error: (err) => {
         console.error('Error al eliminar:', err);
-        alert(this.language.t('No se pudo eliminar el registro.'));
+        this.toast.mostrar('No se pudo eliminar el registro.', 'error');
       }
     });
   }
 
-  public eliminarSeleccionados(): void {
+  public async eliminarSeleccionados(): Promise<void> {
     const ids = this.itemsSeleccionados.map(item => item.id);
     if (ids.length === 0) return;
 
     const confirmacion = this.language.t('¿Eliminar {count} registros seleccionados?')
       .replace('{count}', String(ids.length));
-    if (!confirm(confirmacion)) return;
+    const aceptado = await this.confirmacion.pedir({
+      titulo: 'Eliminar registros seleccionados',
+      mensaje: confirmacion,
+      textoConfirmar: 'Eliminar',
+      peligroso: true
+    });
+    if (!aceptado) return;
 
     this.inventarioService.eliminarVarios(ids).subscribe({
       next: () => {
         this.listaInventario = this.listaInventario.filter(item => !ids.includes(item.id));
         this.seleccionarTodos = false;
         this.cd.detectChanges();
-        alert(`¡${ids.length} registros eliminados correctamente!`);
+        this.toast.mostrar(
+          this.language.t('{count} registros eliminados correctamente.').replace('{count}', String(ids.length)),
+          'ok'
+        );
       },
       error: (err) => {
         console.error('Error al eliminar lote:', err);
-        alert(this.language.t('Error al procesar la eliminación múltiple.'));
+        this.toast.mostrar('Error al procesar la eliminación múltiple.', 'error');
       }
     });
   }

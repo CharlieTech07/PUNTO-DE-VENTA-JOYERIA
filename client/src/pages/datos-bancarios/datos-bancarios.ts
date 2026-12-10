@@ -6,11 +6,12 @@ import { CuentaBancaria, DatosCuentaBancaria, DatosNegocioService } from '../../
 import { Sucursal, SucursalesService } from '../../services/sucursales.services';
 import { AuthService } from '../../services/auth.service';
 import { TranslatePipe } from '../../services/translate.pipe';
+import { ModalComponent } from '../../components/modal/modal';
 
 @Component({
   selector: 'app-datos-bancarios',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, TranslatePipe, ModalComponent],
   templateUrl: './datos-bancarios.html',
   styleUrls: ['../datos-negocio.css']
 })
@@ -29,6 +30,7 @@ export class DatosBancariosComponent implements OnInit {
   error = '';
   aviso = '';
   editandoId: number | null = null;
+  modalAbierto = false;
   formulario: DatosCuentaBancaria = this.formularioVacio();
 
   get enEdicion(): boolean { return this.editandoId !== null; }
@@ -63,10 +65,17 @@ export class DatosBancariosComponent implements OnInit {
     });
   }
 
+  abrirModalNuevo(): void {
+    this.cancelarEdicion();
+    this.error = '';
+    this.modalAbierto = true;
+  }
+
   editar(cuenta: CuentaBancaria): void {
     this.editandoId = cuenta.id;
     this.aviso = '';
     this.error = '';
+    this.modalAbierto = true;
     this.formulario = {
       alias: cuenta.alias,
       id_sucursal: cuenta.id_sucursal ?? 0,
@@ -78,10 +87,9 @@ export class DatosBancariosComponent implements OnInit {
       moneda: cuenta.moneda,
       forma_pago: cuenta.forma_pago ?? ''
     };
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  cancelarEdicion(): void { this.editandoId = null; this.formulario = this.formularioVacio(); }
+  cancelarEdicion(): void { this.editandoId = null; this.modalAbierto = false; this.formulario = this.formularioVacio(); }
 
   filtrarSucursal(id: string): void {
     if (!this.esAdmin) return;

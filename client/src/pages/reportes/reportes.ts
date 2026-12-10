@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { MenuComponent } from '../../components/menu/menu';
 import { AuthService } from '../../services/auth.service';
 import { LanguageService } from '../../services/lenguage.service';
@@ -17,11 +18,12 @@ type PeriodoRapido = 'dia' | 'semana' | 'mes' | 'anio' | 'personalizado';
   templateUrl: './reportes.html',
   styleUrl: './reportes.css'
 })
-export class ReportesComponent implements OnInit {
+export class ReportesComponent implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
   readonly languageService = inject(LanguageService);
   private readonly reportes = inject(ReportesService);
   private readonly sucursalesService = inject(SucursalesService);
+  private readonly sanitizer = inject(DomSanitizer);
 
   readonly usuario = this.auth.obtenerUsuario();
   readonly esAdministrador = this.usuario?.rol === 'Administrador';
@@ -31,11 +33,14 @@ export class ReportesComponent implements OnInit {
   fechaInicio = '';
   fechaFin = '';
   cargando = false;
+  previsualizando = false;
   cargandoSucursales = false;
   error = '';
   respuesta: RespuestaReporte | null = null;
   estadoEnvio: 'inactivo' | 'generando' | 'enviado' = 'inactivo';
   mensajeEnvio = '';
+  vistaPreviaPdf: SafeResourceUrl | null = null;
+  private urlPdfTemporal: string | null = null;
 
   ngOnInit(): void {
     this.seleccionarPeriodo('mes');
@@ -43,6 +48,7 @@ export class ReportesComponent implements OnInit {
   }
 
   seleccionarPeriodo(periodo: Exclude<PeriodoRapido, 'personalizado'>): void {
+    this.limpiarVistaPrevia();
     const hoy = new Date();
     const fechaActual = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
     let inicio: Date;
@@ -68,6 +74,50 @@ export class ReportesComponent implements OnInit {
 
   rangoEditado(): void {
     this.periodoSeleccionado = 'personalizado';
+    this.limpiarVistaPrevia();
+  }
+
+  ngOnDestroy(): void {
+    this.liberarUrlPdf();
+  }
+
+  private liberarUrlPdf(): void {
+    if (this.urlPdfTemporal) URL.revokeObjectURL(this.urlPdfTemporal);
+    this.urlPdfTemporal = null;
+    this.vistaPreviaPdf = null;
+  }
+
+  limpiarVistaPrevia(): void {
+    this.liberarUrlPdf();
+  }
+
+  previsualizar(): void {
+    this.error = '';
+    if (!this.fechaInicio || !this.fechaFin || this.fechaInicio > this.fechaFin) {
+      this.error = this.languageService.t('Selecciona un rango de fechas válido.');
+      return;
+    }
+    if (!Number.isSafeInteger(Number(this.idSucursal)) || Number(this.idSucursal) <= 0) {
+      this.error = this.languageService.t('Selecciona una sucursal.');
+      return;
+    }
+
+    this.previsualizando = true;
+    this.reportes.previsualizar({
+      id_sucursal: Number(this.idSucursal), fecha_inicio: this.fechaInicio, fecha_fin: this.fechaFin,
+      idioma: this.languageService.lang
+    }).subscribe({
+      next: blob => {
+        this.liberarUrlPdf();
+        this.urlPdfTemporal = URL.createObjectURL(blob);
+        this.vistaPreviaPdf = this.sanitizer.bypassSecurityTrustResourceUrl(this.urlPdfTemporal);
+        this.previsualizando = false;
+      },
+      error: () => {
+        this.error = this.languageService.t('No se pudo generar la vista previa del reporte.');
+        this.previsualizando = false;
+      }
+    });
   }
 
   private fechaIso(fecha: Date): string {

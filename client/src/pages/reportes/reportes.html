@@ -12,16 +12,16 @@
   <section class="reportes__panel" aria-labelledby="titulo-rango">
     <h2 id="titulo-rango">{{ 'Periodo del reporte' | translate }}</h2>
     <div class="reportes__periodos" role="group" [attr.aria-label]="'Seleccionar periodo rápido' | translate">
-      <button type="button" [disabled]="cargando" [class.activo]="periodoSeleccionado === 'dia'" [attr.aria-pressed]="periodoSeleccionado === 'dia'" (click)="seleccionarPeriodo('dia')">{{ 'Día' | translate }}</button>
-      <button type="button" [disabled]="cargando" [class.activo]="periodoSeleccionado === 'semana'" [attr.aria-pressed]="periodoSeleccionado === 'semana'" (click)="seleccionarPeriodo('semana')">{{ 'Semana' | translate }}</button>
-      <button type="button" [disabled]="cargando" [class.activo]="periodoSeleccionado === 'mes'" [attr.aria-pressed]="periodoSeleccionado === 'mes'" (click)="seleccionarPeriodo('mes')">{{ 'Mes' | translate }}</button>
-      <button type="button" [disabled]="cargando" [class.activo]="periodoSeleccionado === 'anio'" [attr.aria-pressed]="periodoSeleccionado === 'anio'" (click)="seleccionarPeriodo('anio')">{{ 'Año' | translate }}</button>
+      <button type="button" [disabled]="cargando || previsualizando" [class.activo]="periodoSeleccionado === 'dia'" [attr.aria-pressed]="periodoSeleccionado === 'dia'" (click)="seleccionarPeriodo('dia')">{{ 'Día' | translate }}</button>
+      <button type="button" [disabled]="cargando || previsualizando" [class.activo]="periodoSeleccionado === 'semana'" [attr.aria-pressed]="periodoSeleccionado === 'semana'" (click)="seleccionarPeriodo('semana')">{{ 'Semana' | translate }}</button>
+      <button type="button" [disabled]="cargando || previsualizando" [class.activo]="periodoSeleccionado === 'mes'" [attr.aria-pressed]="periodoSeleccionado === 'mes'" (click)="seleccionarPeriodo('mes')">{{ 'Mes' | translate }}</button>
+      <button type="button" [disabled]="cargando || previsualizando" [class.activo]="periodoSeleccionado === 'anio'" [attr.aria-pressed]="periodoSeleccionado === 'anio'" (click)="seleccionarPeriodo('anio')">{{ 'Año' | translate }}</button>
     </div>
     <form (ngSubmit)="generar()">
       @if (esAdministrador) {
         <label>
           {{ 'Sucursal' | translate }}
-          <select name="sucursal" [(ngModel)]="idSucursal" [disabled]="cargandoSucursales || cargando" required>
+          <select name="sucursal" [(ngModel)]="idSucursal" (ngModelChange)="limpiarVistaPrevia()" [disabled]="cargandoSucursales || cargando || previsualizando" required>
             @for (sucursal of sucursales; track sucursal.id) {
               <option [ngValue]="sucursal.id">{{ sucursal.nombre }}</option>
             }
@@ -36,17 +36,22 @@
 
       <label>
         {{ 'Fecha de inicio' | translate }}
-        <input type="date" name="fechaInicio" [(ngModel)]="fechaInicio" (ngModelChange)="rangoEditado()" [max]="fechaFin" [disabled]="cargando" required />
+        <input type="date" name="fechaInicio" [(ngModel)]="fechaInicio" (ngModelChange)="rangoEditado()" [max]="fechaFin" [disabled]="cargando || previsualizando" required />
       </label>
 
       <label>
         {{ 'Fecha de finalización' | translate }}
-        <input type="date" name="fechaFin" [(ngModel)]="fechaFin" (ngModelChange)="rangoEditado()" [min]="fechaInicio" [disabled]="cargando" required />
+        <input type="date" name="fechaFin" [(ngModel)]="fechaFin" (ngModelChange)="rangoEditado()" [min]="fechaInicio" [disabled]="cargando || previsualizando" required />
       </label>
 
-      <button type="submit" [disabled]="cargando || cargandoSucursales || !fechaInicio || !fechaFin">
-        {{ cargando ? ('Reporte enviado' | translate) : ('Generar y enviar PDF' | translate) }}
-      </button>
+      <div class="reportes__acciones">
+        <button type="button" class="reportes__boton-previa" (click)="previsualizar()" [disabled]="cargando || previsualizando || cargandoSucursales || !fechaInicio || !fechaFin">
+          {{ previsualizando ? ('Generando vista previa...' | translate) : ('Vista previa del PDF' | translate) }}
+        </button>
+        <button type="submit" [disabled]="cargando || previsualizando || cargandoSucursales || !fechaInicio || !fechaFin">
+          {{ cargando ? ('Reporte enviado' | translate) : ('Generar y enviar PDF' | translate) }}
+        </button>
+      </div>
     </form>
 
     <p class="reportes__nota">{{ 'El reporte incluye ventas, ingresos, ticket promedio, piezas vendidas, resultados por empleado, métodos de pago y productos más vendidos.' | translate }}</p>
@@ -63,4 +68,14 @@
       </div>
     }
   </section>
+
+  @if (previsualizando) {
+    <p class="reportes__cargando-previa" role="status">{{ 'Generando vista previa...' | translate }}</p>
+  }
+  @if (vistaPreviaPdf) {
+    <section class="reportes__vista-previa" aria-labelledby="titulo-vista-previa">
+      <h2 id="titulo-vista-previa">{{ 'Vista previa del PDF' | translate }}</h2>
+      <iframe [src]="vistaPreviaPdf" [title]="'Vista previa del reporte PDF' | translate"></iframe>
+    </section>
+  }
 </main>

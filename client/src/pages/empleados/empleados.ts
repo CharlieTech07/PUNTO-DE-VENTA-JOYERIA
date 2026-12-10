@@ -5,6 +5,11 @@ import { RouterLink } from '@angular/router';
 import { UsuariosService, Empleado, NuevoEmpleadoPayload } from '../../services/usuarios.services';
 import { SucursalesService, Sucursal } from '../../services/sucursales.services';
 import { AuthService } from '../../services/auth.service';
+import { ToastService } from '../../services/toast.service';
+import { ConfirmacionService } from '../../services/confirmacion.service';
+import { LanguageService } from '../../services/lenguage.service';
+import { ModalComponent } from '../../components/modal/modal';
+import { TranslatePipe } from '../../services/translate.pipe';
 
 // Mismo formato que valida el servidor (y la base)
 const FORMATO_USUARIO = /^[a-z0-9._]{3,30}$/;
@@ -33,6 +38,9 @@ export class EmpleadosComponent implements OnInit {
   private usuariosService = inject(UsuariosService);
   private sucursalesService = inject(SucursalesService);
   private authService = inject(AuthService);
+  private toast = inject(ToastService);
+  private confirmacion = inject(ConfirmacionService);
+  private language = inject(LanguageService);
   private cd = inject(ChangeDetectorRef);
 
   public usuarioActual = this.authService.obtenerUsuario();
@@ -150,8 +158,14 @@ export class EmpleadosComponent implements OnInit {
     this.usuarioEscritoAMano = limpio !== '';
   }
 
+  public abrirModalNuevo(): void {
+    this.cancelarEdicion();
+    this.modalAbierto = true;
+  }
+
   public seleccionarParaEditar(emp: Empleado): void {
     this.editandoId = emp.id;
+    this.modalAbierto = true;
     this.formulario = {
       nombres: emp.nombres,
       apellido_paterno: emp.apellido_paterno,
@@ -166,6 +180,7 @@ export class EmpleadosComponent implements OnInit {
 
   public cancelarEdicion(): void {
     this.editandoId = null;
+    this.modalAbierto = false;
     this.usuarioEscritoAMano = false;
     this.formulario = this.formularioInicial();
     if (this.esAdmin && this.listaSucursales.length > 0) {
@@ -177,23 +192,23 @@ export class EmpleadosComponent implements OnInit {
     this.mensajeExito = null;
 
     if (!this.formulario.nombres.trim() || !this.formulario.apellido_paterno.trim() || !this.formulario.correo.trim()) {
-      alert('Completa los campos obligatorios (*)');
+      this.toast.mostrar('Completa los campos obligatorios (*)', 'aviso');
       return;
     }
 
     if (!FORMATO_USUARIO.test(this.formulario.nombre_usuario)) {
-      alert('El nombre de usuario debe tener de 3 a 30 caracteres: letras minúsculas, números, punto o guion bajo.');
+      this.toast.mostrar('El nombre de usuario debe tener de 3 a 30 caracteres: letras minúsculas, números, punto o guion bajo.', 'aviso', 4200);
       return;
     }
 
     if (!this.editandoId && !this.formulario.contrasena) {
-      alert('La contraseña inicial es requerida.');
+      this.toast.mostrar('La contraseña inicial es requerida.', 'aviso');
       return;
     }
 
     // El login pide al menos 8: con menos, el empleado no podría entrar nunca
     if (this.formulario.contrasena && this.formulario.contrasena.trim().length < 8) {
-      alert('La contraseña debe tener al menos 8 caracteres.');
+      this.toast.mostrar('La contraseña debe tener al menos 8 caracteres.', 'aviso');
       return;
     }
 
@@ -212,13 +227,13 @@ export class EmpleadosComponent implements OnInit {
       this.usuariosService.actualizarUsuario(this.editandoId, payload).subscribe({
         next: (resp) => {
           this.guardando = false;
-          alert(resp.mensaje);
+          this.toast.mostrar(resp.mensaje || 'Empleado actualizado correctamente.', 'ok');
           this.cancelarEdicion();
           this.cargarDatos();
         },
         error: (err) => {
           this.guardando = false;
-          alert(err.error?.error || 'Error al actualizar empleado');
+          this.toast.mostrar(err.error?.error || 'Error al actualizar empleado', 'error', 4200);
         }
       });
     } else {
@@ -233,22 +248,31 @@ export class EmpleadosComponent implements OnInit {
         },
         error: (err) => {
           this.guardando = false;
-          alert(err.error?.error || 'Error al crear usuario');
+          this.toast.mostrar(err.error?.error || 'Error al crear usuario', 'error', 4200);
         }
       });
     }
   }
 
-  public alternarEstado(emp: Empleado): void {
+  public async alternarEstado(emp: Empleado): Promise<void> {
     const accion = emp.activo ? 'desactivar' : 'activar';
-    if (!confirm(`¿Deseas ${accion} a ${emp.nombres}?`)) return;
+    const confirmado = await this.confirmacion.pedir({
+      titulo: emp.activo ? 'Desactivar empleado' : 'Activar empleado',
+      mensaje: this.language.t('¿Deseas {accion} a {nombre}?')
+        .replace('{accion}', this.language.t(accion))
+        .replace('{nombre}', emp.nombres),
+      textoConfirmar: emp.activo ? 'Desactivar' : 'Activar',
+      peligroso: emp.activo
+    });
+    if (!confirmado) return;
 
     this.usuariosService.cambiarEstado(emp.id, !emp.activo).subscribe({
       next: (resp) => {
         emp.activo = resp.usuario.activo;
+        this.toast.mostrar(emp.activo ? 'Empleado activado.' : 'Empleado desactivado.', 'ok');
         this.cd.detectChanges();
       },
-      error: (err) => alert(err.error?.error || `Error al ${accion} usuario`)
+      error: (err) => this.toast.mostrar(err.error?.error || `Error al ${accion} usuario`, 'error', 4200)
     });
   }
 }

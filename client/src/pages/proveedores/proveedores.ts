@@ -4,13 +4,14 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Proveedor, ProveedoresService } from '../../services/proveedores.service';
 import { TranslatePipe } from '../../services/translate.pipe';
+import { ModalComponent } from '../../components/modal/modal';
 
 type FormularioProveedor = Omit<Proveedor, 'id' | 'activo'>;
 
 @Component({
   selector: 'app-proveedores',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, TranslatePipe, ModalComponent],
   templateUrl: './proveedores.html',
   styleUrls: ['./proveedores.css']
 })
@@ -25,6 +26,7 @@ export class ProveedoresComponent implements OnInit {
   error = '';
   aviso = '';
   editandoId: number | null = null;
+  modalAbierto = false;
   formulario: FormularioProveedor = this.formularioVacio();
 
   ngOnInit(): void { this.cargar(); }
@@ -48,9 +50,17 @@ export class ProveedoresComponent implements OnInit {
     });
   }
 
+  abrirModalNuevo(): void {
+    this.cancelarEdicion();
+    this.error = '';
+    this.modalAbierto = true;
+  }
+
   editar(proveedor: Proveedor): void {
     this.editandoId = proveedor.id;
     this.aviso = '';
+    this.error = '';
+    this.modalAbierto = true;
     this.formulario = {
       nombre: proveedor.nombre,
       contacto: proveedor.contacto || '',
@@ -59,11 +69,11 @@ export class ProveedoresComponent implements OnInit {
       direccion: proveedor.direccion || '',
       rfc_identificacion: proveedor.rfc_identificacion || ''
     };
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   cancelarEdicion(): void {
     this.editandoId = null;
+    this.modalAbierto = false;
     this.formulario = this.formularioVacio();
   }
 
