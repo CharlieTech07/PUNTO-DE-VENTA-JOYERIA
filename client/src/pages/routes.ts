@@ -15,6 +15,7 @@ import { OpcionesComponent } from './opciones/opciones';
 import { DatosBancariosComponent } from './datos-bancarios/datos-bancarios';
 import { DatosFacturacionComponent } from './datos-facturacion/datos-facturacion';
 import { CajaComponent } from './caja/caja';
+import { AltaUsuariosComponent } from './alta-usuarios/alta-usuarios';
 
 // Las sucursales ahora viven dentro del dashboard: esta ruta solo redirige hacia allá
 const irASucursalesEnDashboard: CanActivateFn = () =>
@@ -50,6 +51,12 @@ export const routes: Routes = [
   {
     path: 'reportes',
     loadComponent: () => import('./reportes/reportes').then(modulo => modulo.ReportesComponent),
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['Administrador', 'Gerente'] }
+  },
+  {
+    path: 'alta-usuarios',
+    component: AltaUsuariosComponent,
     canActivate: [authGuard, roleGuard],
     data: { roles: ['Administrador', 'Gerente'] }
   },
